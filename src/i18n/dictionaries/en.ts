@@ -81,6 +81,7 @@ export const en: Dictionary = {
       order: "Order",
       success: "Success",
       youReceived: "You received",
+      sample: "Sample",
     },
     cards: {
       "send-username": {

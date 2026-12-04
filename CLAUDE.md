@@ -103,7 +103,8 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
   pink `hero.highlight`), one line of text, dark pill `hero.cta` (→ #robux) + outline pill
   `hero.secondary` (→ /check-order), small floating Robux / Roblox tiles beside it (lg+). Below: a
   **card wheel** — the last real completed orders (both methods; `SAMPLE_DELIVERIES` until there are
-  any) as "Berhasil" cards on the rim of a big circle with a turning tick dial. It moves one card every
+  any) as white order cards (like MOSHERBLOX's: logo, "Pesanan" + date, "Berhasil", product + masked
+  name, "Kamu menerima" Robux box, the 3 steps; fixed colours, also in dark mode) on the rim of a big circle with a turning tick dial. It moves one card every
   3.2 s (paused on hover, while dragging, off screen and under reduced motion) and can be dragged /
   swiped left-right (vertical page scroll still works); size from the stage width (`wheelSize()`).
   The tilt and carousel go against taste-skill rule 5 — Devan asked for them. Section headings = small label with a rule +
@@ -113,8 +114,11 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
   store), a pink glow rising from the bottom (`animate-glow`) and a giant "ruinsblox" wordmark. Inside
   the panel use `snow/…`, never `white/…` (white flips in dark mode). Pill buttons
   (`rounded-full`), hover lift 1px, press scale.
-- Logo: `components/ui/logo.tsx` (SVG placeholder: pink tile, arch, one block). Icons
-  `src/app/icon.png` / `apple-icon.png` rendered from the same mark.
+- Logo: the client's own (2026-12-04), background removed: `components/ui/logo-assets/ruinsblox-light.png`
+  and `ruinsblox-dark.png` (black letters + grey shadow flipped to white, pink "R" lighter), swapped by
+  `dark:` in `components/ui/logo.tsx`. Source image is not in the repo; to redo the cut-out, unmultiply
+  white and keep solid shapes opaque. `LogoMark` (old pink tile) is still used for `markOnly`, and
+  `src/app/icon.png` / `apple-icon.png` still come from it.
 - taste-skill rules followed (except the hero wheel, by request): hero enters once, hover/press on every control, reduced
   motion respected. Mobile first, test at 390px and 1440px, light and dark, no horizontal scroll.
 

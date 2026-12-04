@@ -95,7 +95,7 @@ export function Navbar({ items: navItems }: { items: readonly NavItem[] }) {
         )}
       >
         <Link href={homePath} aria-label={dict.nav.home} className="flex min-h-11 shrink-0 items-center">
-          <Logo eager height={34} />
+          <Logo eager height={40} />
         </Link>
 
         <nav aria-label={dict.nav.main} className="hidden xl:block">

@@ -84,6 +84,7 @@ export const id = {
       order: "Pesanan",
       success: "Berhasil",
       youReceived: "Kamu menerima",
+      sample: "Contoh",
     },
     cards: {
       "send-username": {

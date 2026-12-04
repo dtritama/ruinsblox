@@ -11,6 +11,7 @@ import {
   type PanInfo,
 } from "motion/react";
 import { ArrowRight, BadgeCheck, CheckCircle2, UserRound } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
@@ -22,6 +23,8 @@ import { formatNumber } from "@/i18n/format";
 import { useI18n } from "@/i18n/i18n-provider";
 import { SAMPLE_DELIVERIES, type RecentDeliveries, type RecentDelivery } from "@/lib/recent-deliveries";
 import { cn } from "@/lib/utils";
+
+import logoLight from "@/components/ui/logo-assets/ruinsblox-light.png";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SPRING = { type: "spring", stiffness: 140, damping: 16 } as const;
@@ -309,23 +312,15 @@ function RobloxMark({ className }: { className?: string }) {
 
 /** Wheel size for a stage width: radius, card width and how many cards fill the full circle. */
 function wheelSize(width: number) {
-  const small = width < 640;
-  const cardW = small ? 148 : width < 1024 ? 180 : 200;
-  const radius = Math.round(Math.min(Math.max(width * 0.5, 330), 700));
-  // Cards sit about 1.45 card widths apart along the rim; the count must close the circle.
-  const count = Math.max(8, Math.round((2 * Math.PI * radius) / (cardW * 1.45)));
-  return { cardW, cardH: Math.round(cardW * 1.2), radius, count, step: 360 / count };
+  const cardW = width < 640 ? 184 : width < 1024 ? 210 : 236;
+  const radius = Math.round(Math.min(Math.max(width * 0.52, 360), 760));
+  // Cards sit about 1.35 card widths apart along the rim; the count must close the circle.
+  const count = Math.max(8, Math.round((2 * Math.PI * radius) / (cardW * 1.35)));
+  return { cardW, cardH: Math.round(cardW * 1.3), radius, count, step: 360 / count };
 }
 
 /** Angle wrapped into -180…180. */
 const wrap = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
-
-const tones = [
-  "bg-snow text-coal ring-black/5",
-  "bg-brand-200 text-coal ring-black/5 dark:bg-brand-300",
-  "bg-[#ffe6d4] text-coal ring-black/5",
-  "bg-coal text-snow ring-white/10",
-] as const;
 
 function CardWheel({ pool, reduce }: { pool: RecentDelivery[]; reduce: boolean | null }) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -369,8 +364,8 @@ function CardWheel({ pool, reduce }: { pool: RecentDelivery[]; reduce: boolean |
   };
 
   const cards = Array.from({ length: count }, (_, index) => pool[index % pool.length]!);
-  const dialRadius = radius - cardH - 28;
-  const stageH = cardH + Math.round(radius * 0.3);
+  const dialRadius = Math.max(radius - cardH - 28, Math.round(radius * 0.45));
+  const stageH = cardH + Math.round(radius * 0.22);
 
   return (
     <m.div
@@ -399,7 +394,6 @@ function CardWheel({ pool, reduce }: { pool: RecentDelivery[]; reduce: boolean |
         <WheelCard
           key={index}
           card={card}
-          tone={tones[index % tones.length]!}
           base={index * step}
           angle={angle}
           radius={radius}
@@ -448,7 +442,6 @@ function Ticks({ angle, radius }: { angle: MotionValue<number>; radius: number }
 /** One card on the rim: rotated around the wheel's centre, fading out towards the sides. */
 function WheelCard({
   card,
-  tone,
   base,
   angle,
   radius,
@@ -457,7 +450,6 @@ function WheelCard({
   step,
 }: {
   card: RecentDelivery;
-  tone: string;
   base: number;
   angle: MotionValue<number>;
   radius: number;
@@ -479,68 +471,86 @@ function WheelCard({
         opacity,
         zIndex,
         transformOrigin: `50% ${radius}px`,
-        fontSize: cardW / 12.5,
+        fontSize: cardW / 16,
       }}
     >
-      <WheelOrderCard card={card} tone={tone} />
+      <WheelOrderCard card={card} />
     </m.div>
   );
 }
 
-/** Compact "order completed" card on the wheel; sizes in em so it scales with the card width. */
-function WheelOrderCard({ card, tone }: { card: RecentDelivery; tone: string }) {
+/**
+ * "Order completed" card on the wheel (same layout as the MOSHERBLOX order card, in pink): logo,
+ * order date and "Berhasil" badge; product + masked buyer; the Robux received; the three steps.
+ * Always a white card with fixed colours (also in dark mode). Sizes in em → scales with the card.
+ */
+function WheelOrderCard({ card }: { card: RecentDelivery }) {
   const { locale, dict } = useI18n();
   const copy = dict.hero.card;
   const { product, progress } = dict.hero.cards[card.method];
   return (
-    <div
-      className={cn(
-        "flex size-full flex-col rounded-[1.6em] p-[1.1em] shadow-[0_1.6em_3em_-1.4em_rgb(34_22_28/0.45)] ring-1 transition-transform duration-300 hover:-translate-y-0.5",
-        tone,
-      )}
-    >
-      <div className="flex items-center justify-between gap-[0.5em]">
-        {card.avatarUrl ? (
-          // Roblox CDN headshot (allowed in the CSP).
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={card.avatarUrl}
-            alt=""
-            draggable={false}
-            className="size-[2.6em] shrink-0 rounded-full bg-white/70"
-          />
-        ) : (
-          <ProductArt
-            icon="coins"
-            accent={ROBUX_ACCENT}
-            className="grid size-[2.6em] shrink-0 place-items-center rounded-full"
-            iconClassName="relative size-[1.2em] text-snow"
-          />
-        )}
-        <span className="inline-flex items-center gap-[0.3em] rounded-full bg-black/8 px-[0.65em] py-[0.3em] text-[0.72em] font-semibold dark:bg-white/10">
-          <BadgeCheck className="size-[1.15em]" />
-          {copy.success}
-        </span>
-      </div>
-
-      <p className="mt-[0.8em] flex items-center gap-[0.3em] truncate text-[0.95em] font-semibold">
-        <UserRound className="size-[0.95em] shrink-0 opacity-60" />
-        <span className="truncate">{card.name}</span>
-      </p>
-      <p className="truncate text-[0.72em] opacity-60">{product}</p>
-
-      <div className="mt-auto">
-        <p className="text-[0.62em] font-semibold tracking-[0.16em] uppercase opacity-60">{copy.youReceived}</p>
-        <p className="mt-[0.2em] flex items-center gap-[0.3em] text-[2.1em] leading-none font-bold tracking-tight tabular-nums">
-          <RobuxIcon className="size-[0.8em]" />
-          {formatNumber(card.robux, locale)}
-        </p>
-        <p className="mt-[0.7em] flex items-center gap-[0.35em] truncate text-[0.7em] opacity-75">
-          <CheckCircle2 className="size-[1.1em] shrink-0" />
-          <span className="truncate">
-            {card.finishedAt ? formatFinished(card.finishedAt, locale) : progress[progress.length - 1]}
+    <div className="relative size-full">
+      {/* A second card peeking out behind, like a small stack. */}
+      <span className="absolute inset-0 translate-x-[0.5em] translate-y-[0.6em] rotate-[3deg] rounded-[1.7em] bg-[#fff3f7] shadow-[0_1em_2em_-1.2em_rgb(118_29_63/0.4)] ring-1 ring-[#ffd6e4]" />
+      <div className="relative flex size-full flex-col rounded-[1.7em] bg-snow p-[1.15em] text-coal shadow-[0_1.8em_3.2em_-1.4em_rgb(118_29_63/0.5)] ring-1 ring-[#ffe1eb] transition-transform duration-300 hover:-translate-y-0.5">
+        <div className="flex items-center gap-[0.6em]">
+          <Image src={logoLight} alt="" draggable={false} className="h-[1.85em] w-auto shrink-0" sizes="80px" />
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="text-[0.72em] text-[#8a6b78]">{copy.order}</p>
+            <p className="truncate text-[0.9em] font-bold">
+              {card.finishedAt ? formatFinished(card.finishedAt, locale) : copy.sample}
+            </p>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-[0.3em] rounded-full bg-[#ffe3ec] px-[0.6em] py-[0.3em] text-[0.7em] font-semibold text-[#b3245a]">
+            <BadgeCheck className="size-[1.15em]" />
+            {copy.success}
           </span>
-        </p>
+        </div>
+
+        <div className="mt-[0.8em] flex items-center gap-[0.65em] rounded-[1em] bg-[#fff0f5] p-[0.55em]">
+          {card.avatarUrl ? (
+            // Roblox CDN headshot (allowed in the CSP).
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={card.avatarUrl}
+              alt=""
+              draggable={false}
+              className="size-[2.7em] shrink-0 rounded-[0.7em] bg-snow"
+            />
+          ) : (
+            <ProductArt
+              icon="coins"
+              accent={ROBUX_ACCENT}
+              className="grid size-[2.7em] shrink-0 place-items-center rounded-[0.7em]"
+              iconClassName="relative size-[1.2em] text-snow"
+            />
+          )}
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-[0.82em] font-bold">{product}</p>
+            <p className="mt-[0.2em] flex items-center gap-[0.3em] text-[0.75em] text-[#8a6b78]">
+              <UserRound className="size-[1em] shrink-0" />
+              <span className="truncate">{card.name}</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-[0.7em] flex flex-1 flex-col items-center justify-center rounded-[1em] bg-linear-to-b from-[#fff7fa] to-[#fff0f5] py-[0.6em] ring-1 ring-[#ffd6e4]">
+          <p className="text-[0.62em] font-bold tracking-[0.16em] text-[#cf2f69] uppercase">{copy.youReceived}</p>
+          <p className="mt-[0.25em] flex items-center gap-[0.3em] text-[2.2em] leading-none font-extrabold tracking-tight tabular-nums">
+            <RobuxIcon className="size-[0.8em]" />
+            {formatNumber(card.robux, locale)}
+          </p>
+          <p className="mt-[0.2em] text-[0.7em] text-[#8a6b78]">Robux</p>
+        </div>
+
+        <ul className="mt-[0.75em] grid gap-[0.35em]">
+          {progress.map((label) => (
+            <li key={label} className="flex items-center gap-[0.45em] text-[0.74em]">
+              <CheckCircle2 className="size-[1.25em] shrink-0 text-[#e0457b]" />
+              <span className="truncate">{label}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

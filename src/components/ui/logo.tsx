@@ -1,9 +1,14 @@
+import Image from "next/image";
+
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
+import logoDark from "./logo-assets/ruinsblox-dark.png";
+import logoLight from "./logo-assets/ruinsblox-light.png";
+
 interface LogoProps {
   className?: string;
-  /** Kept for API compatibility with image logos (the SVG needs no loading hint). */
+  /** Load right away (header / login), not lazily. */
   eager?: boolean;
   /** Rendered height in CSS pixels. */
   height?: number;
@@ -12,31 +17,34 @@ interface LogoProps {
 }
 
 /**
- * RUINSBLOX logo: a pink tile with an arch (the "ruin") and one loose block, plus the wordmark.
- * Placeholder until the client sends a final logo — swap this component, every page follows.
+ * RUINSBLOX logo (client's own, background removed): pink "R", black "UINS / BL X" with a blue
+ * Roblox-style square as the "O" and a soft grey shadow. Dark mode swaps in a copy whose black
+ * letters and shadow are flipped to white (`logo-assets/ruinsblox-dark.png`).
  */
-export function Logo({ className, height = 40, markOnly = false }: LogoProps) {
+export function Logo({ className, eager = false, height = 40, markOnly = false }: LogoProps) {
+  if (markOnly) return <LogoMark size={height} className={className} />;
+  const width = Math.round((height * logoLight.width) / logoLight.height);
+  const shared = {
+    width,
+    height,
+    loading: eager ? "eager" : "lazy",
+    draggable: false,
+    sizes: `${width}px`,
+  } as const;
   return (
     <span
       role="img"
       aria-label={siteConfig.name}
-      className={cn("inline-flex shrink-0 items-center select-none", className)}
-      style={{ height, gap: Math.round(height * 0.22) }}
+      className={cn("inline-flex shrink-0 select-none", className)}
+      style={{ width, height }}
     >
-      <LogoMark size={height} />
-      {markOnly ? null : (
-        <span
-          aria-hidden="true"
-          className="leading-none font-extrabold tracking-[-0.03em] text-ink-900"
-          style={{ fontSize: Math.round(height * 0.46) }}
-        >
-          RUINS<span className="text-brand-500">BLOX</span>
-        </span>
-      )}
+      <Image src={logoLight} alt="" {...shared} className="size-full dark:hidden" />
+      <Image src={logoDark} alt="" {...shared} className="hidden size-full dark:block" />
     </span>
   );
 }
 
+/** Square mark (pink tile with an arch), used where only a small icon fits. */
 export function LogoMark({ size = 40, className }: { size?: number; className?: string }) {
   return (
     <svg
