@@ -1,0 +1,307 @@
+@import "tailwindcss";
+
+/* Dark theme: <html data-theme="dark"> (set before paint by the script in app/[lang]/layout.tsx,
+   switched by components/layout/theme-toggle.tsx). `dark:` utilities target it. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  /* Big headings use the same Poppins, set tighter and semibold. */
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  /* Brand: RUINSBLOX rose pink (#f774a0 = brand-400). Pink 300–500 is light enough to carry dark
+     ink text (like the buttons); 600+ is deep enough for white text. */
+  --color-brand-50: #fff3f7;
+  --color-brand-100: #ffe4ed;
+  --color-brand-200: #ffcadb;
+  --color-brand-300: #ffa3c1;
+  --color-brand-400: #f774a0;
+  --color-brand-500: #ea4f86;
+  --color-brand-600: #cf2f69;
+  --color-brand-700: #ac2253;
+  --color-brand-800: #8e1f47;
+  --color-brand-900: #761d3f;
+  --color-brand-950: #440a20;
+
+  /* Accent: warm peach (used sparingly next to the pink: small badges, marks). */
+  --color-blush-50: #fff8f2;
+  --color-blush-100: #ffefe0;
+  --color-blush-200: #fedcbf;
+  --color-blush-300: #fbc196;
+  --color-blush-400: #f4a067;
+  --color-blush-500: #e88041;
+  --color-blush-600: #cc642b;
+  --color-blush-700: #a74e23;
+  --color-blush-800: #864021;
+  --color-blush-900: #6e361e;
+
+  /* Ink: near-black with a faint rose tint. */
+  --color-ink-950: #170d12;
+  --color-ink-900: #22161c;
+  --color-ink-700: #4c3a43;
+  --color-ink-500: #77646d;
+  --color-ink-300: #bcabb3;
+
+  /* Fixed colours that never flip with the theme: dark text on pink, small dark badges,
+     white text on deep pink / dark. Use these instead of ink-900 / white in those spots. */
+  --color-coal: #22161c;
+  --color-coal-700: #4c3a43;
+  --color-snow: #ffffff;
+
+  /* Card radius scale (xl 12, 2xl 16, card 28, panel 32 come from Tailwind + these). */
+  --radius-card: 1.75rem;
+  --radius-panel: 2rem;
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-drift: drift 7s ease-in-out infinite;
+  --animate-banner-progress: banner-progress var(--banner-interval, 5s) linear forwards;
+  --animate-underline: underline-in 0.9s 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Admin dashboard: cards rise in, bars grow from their baseline (delay set per element). */
+  --animate-dash-rise: dash-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-dash-grow-y: dash-grow-y 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-dash-grow-x: dash-grow-x 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  /* Footer: clouds drifting sideways, pink glow breathing. */
+  --animate-cloud: cloud 18s ease-in-out infinite;
+  --animate-glow: glow 7s ease-in-out infinite;
+
+  @keyframes cloud {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(3rem, -0.75rem, 0);
+    }
+  }
+
+  @keyframes glow {
+    0%,
+    100% {
+      opacity: 0.9;
+      transform: scaleY(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scaleY(1.06);
+    }
+  }
+
+  @keyframes dash-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+  }
+
+  @keyframes dash-grow-y {
+    from {
+      transform: scaleY(0);
+    }
+  }
+
+  @keyframes dash-grow-x {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes banner-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Hero order cards: slow float with a slight sway. */
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    50% {
+      transform: translate3d(0, -16px, 0) rotate(1.5deg);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -10px, 0);
+    }
+  }
+
+  @keyframes underline-in {
+    from {
+      background-size: 0% 0.26em;
+    }
+    to {
+      background-size: 100% 0.26em;
+    }
+  }
+}
+
+/* Dark theme: the same token names get dark values, so every `bg-white`, `text-ink-900`,
+   `bg-brand-50` … follows without per-component work. Solid lime (brand-300–500) and the
+   mid pinks stay as they are: they are the brand. */
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Warm near-black page; "white" surfaces (cards, panels) sit one step lighter. */
+  --page-bg: #110b0e;
+  --color-white: #1a1216;
+
+  --color-ink-950: #fdf7f9;
+  --color-ink-900: #f8eef2;
+  --color-ink-700: #dccbd2;
+  --color-ink-500: #ab98a1;
+  --color-ink-300: #6f5f67;
+
+  /* Light pink tints → deep rose surfaces and borders; deep pinks → light pinks for text. */
+  --color-brand-50: #21141a;
+  --color-brand-100: #331b26;
+  --color-brand-200: #5a2639;
+  --color-brand-600: #ff8db3;
+  --color-brand-700: #ffa8c5;
+  --color-brand-800: #ffc5d8;
+  --color-brand-900: #ffdde8;
+  --color-brand-950: #fff0f5;
+
+  /* Light peach tints → warm dark surfaces. */
+  --color-blush-50: #1d1510;
+  --color-blush-100: #2d1d12;
+  --color-blush-200: #66391c;
+  --color-blush-600: #ffad7a;
+  --color-blush-700: #ffc298;
+  --color-blush-800: #ffd6b8;
+  --color-blush-900: #ffe8d6;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply font-sans text-ink-900 antialiased;
+    background-color: var(--page-bg, var(--color-white));
+  }
+
+  /* Store headings (h1/h2): Poppins semibold with tight tracking. */
+  [data-store] :is(h1, h2) {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+  }
+
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  /* Browsers give <fieldset> min-width: min-content, so one long label widens a whole form on
+     phones. Let fieldsets shrink like any other block. */
+  fieldset {
+    min-inline-size: 0;
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-ink-900;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(234 79 134 / 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(234 79 134 / 0.09) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@utility bg-grid-dark {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Accent words in headings: rose pink with a soft pink marker underline. */
+@utility text-highlight {
+  color: var(--color-brand-500);
+  background-image: linear-gradient(var(--color-brand-100), var(--color-brand-100));
+  background-repeat: no-repeat;
+  background-position: 0 92%;
+  background-size: 100% 0.22em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Big display headings (store pages): Poppins semibold, tight. */
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Cursor-following highlight for cards (vars set from JS without re-rendering). */
+@utility spotlight {
+  background-image: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, -200px),
+    rgb(247 116 160 / 0.16),
+    transparent 60%
+  );
+}
+
+/* Theme switch: theme-toggle.tsx grows the new theme in a circle from the button
+   (View Transitions API). Turn off the default cross-fade so only the circle moves. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* While switching, colours jump straight to the new theme (no 200 ms fades lagging behind). */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}

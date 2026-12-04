@@ -1,0 +1,127 @@
+# RUINSBLOX
+
+> Keep this file up to date as the project grows: it is what every new chat reads first.
+> Personal preferences (git, how to explain, design skill) are in `~/.claude/CLAUDE.md`.
+
+Roblox top-up store (Robux via Send Username / Gamepass, Premium, gift cards, in-game items) for an
+Indonesian audience. Freelance project: Devan builds it for [client]. Target domain: [domain].
+
+**Started 2026-12-03 as a copy of MOSHERBLOX** (same architecture, order flow, admin, worker,
+deploy — read `../mosherblox/CLAUDE.md` for how each part works) with its own name, pink & white
+design and layout. Order IDs start with `RB-`; storage keys `rb.*`; admin cookie `rb_admin`.
+
+- Phase 1 — frontend: new design done (pink/white, own layout). Prices/products still MOSHERBLOX's placeholders.
+- Phase 2 — backend + payment + admin: copied and working locally; one fresh migration `drizzle/0000_init.sql`.
+- **Still to set up with the client:** contacts (WhatsApp, Discord, WA group — empty = hidden),
+  QRIS (none until uploaded in /admin/settings — QRIS is hidden at checkout until then), bank /
+  e-wallet accounts (/admin/payments), Discord webhooks (`.env`), banners, final logo, domain, VPS
+  (`DEPLOY_HOST`, `deploy/Caddyfile` domain).
+- Decisions and client answers: `docs/decisions.md` (write every client answer down there).
+
+## Commands
+
+```bash
+npm run dev          # http://localhost:3000 (Claude's preview uses port 3001 next to MOSHERBLOX)
+npm run check        # typecheck + lint + build — run before saying a change is done
+npm run db:up        # local Postgres in Docker on port 5434 (5433 = MOSHERBLOX)
+npm run db:generate  # after editing the schema → new SQL file in drizzle/
+npm run db:migrate   # apply migrations
+npm run worker       # background worker (expire unpaid orders, notifications)
+npm run deploy       # update the live site — see docs/deploy.md
+```
+
+Must keep working on Windows and macOS (no bash-only npm scripts).
+
+## Stack (same as MOSHERBLOX, proven in production)
+
+Next.js 16 (App Router, `src/`), React 19, TypeScript strict, Tailwind CSS v4 (tokens in `@theme`
+inside `src/app/globals.css`, no tailwind.config), Motion (`motion/react`), self-hosted font with
+`next/font/local`, lucide-react icons. PostgreSQL + Drizzle ORM (`drizzle-kit` migrations in
+`drizzle/`, commit them, never edit applied ones). pg-boss for background jobs. Prettier + ESLint.
+
+Next.js 16 is not the Next.js from older docs: read `node_modules/next/dist/docs/` before using an
+API. With `cacheComponents` on, anything reading params / searchParams / cookies sits under
+`<Suspense>`, and `new Date()` in a Server Component breaks prerendering.
+
+## Architecture
+
+```
+src/
+  app/[lang]/        public pages
+  app/admin/         admin panel (own layout, noindex, Indonesian only, copy in copy.ts)
+  components/        layout/ sections/ checkout/ orders/ admin/ ui/
+  config/site.ts     name, nav, contacts
+  data/              ALL content: products, prices, banners, payment methods
+  i18n/              dictionaries (id = source of truth, en typed against it)
+  lib/               pure logic: validation, pricing, order helpers (shared by browser and server)
+  server/db/         Drizzle schema + getDb() (server-only)
+  server/orders/     quote (server pricing), service (create / find / transition), actions
+  server/admin/      admin read models + admin actions
+  server/jobs/       queue names + enqueue (web app only sends jobs)
+  worker/            background worker process
+Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
+```
+
+## Rules that worked well (keep them)
+
+- **Content = data files.** Prices, products and banners live in `src/data/*`, never hard-coded in
+  components. Owner-editable settings override them from the database (cached, with a tag that
+  admin saves refresh).
+- **The server prices everything.** The browser sends only choices (product, option, amount,
+  payment id), never a price. The server validates again with the same pure functions and
+  returns error codes, not database rows.
+- **Orders:** random hard-to-guess IDs; status changes only through one `transitionOrder()` that
+  checks an allowed-moves table, locks the row and writes an `order_events` row. Order lookup
+  needs the order ID **and** the buyer's phone number. Rate-limit lookups and order creation.
+- **Manual payment (QRIS / bank transfer):** add a small random unique code to each total so a
+  transfer can be matched; no two unpaid orders share an amount (unique index). Buyer presses
+  "Saya sudah bayar" (+ optional screenshot); only an admin marks it paid. Unpaid orders expire
+  via the worker.
+- **Admin:** every page, action and route checks the session itself. Session token in an httpOnly
+  cookie, only its hash stored. Live order list, CSV export, dashboard with revenue per period.
+- **Notifications:** the web app only enqueues jobs (after the response), the worker sends them
+  (e.g. Discord), with retries. A queue problem must never slow or break a buyer's request.
+- **Uploads** (payment proofs, banners) stored outside `public/`, served by our own routes.
+- **Secrets** only in `.env.local` / the server's env file, never in the repo.
+
+## i18n
+
+- [Default language] is the default, [second language] at `/[code]`. Every user-facing string goes
+  in both dictionaries; a missing key is a type error.
+
+## Design system (pink & white — keep it consistent)
+
+- Tokens in `src/app/globals.css`: `brand-*` = rose pink (logo pink `#f774a0` = brand-400; 300–500
+  carry dark `text-coal`, 600+ carry `text-snow`), `blush-*` = warm peach accent (small marks only),
+  `ink-*` = rose-tinted near-black. No violet/lavender. Dark mode redefines the same tokens.
+- Font: **Poppins** everywhere (Devan, 2026-12-04), self-hosted in `src/app/fonts` (400–800).
+  Store h1/h2 = Poppins semibold with tight tracking (`[data-store]`, `font-display`);
+  `.text-highlight` = pink words with a soft pink marker underline.
+- Layout: floating pill navbar, full-screen mobile menu with big links. **Hero** (Devan's reference,
+  2026-12-04): centred three-line extrabold headline (`hero.lines` + pink `hero.highlight`) with
+  objects between the words, all sized in `em`: pink toggle switching on, a pocket with 4 real
+  "order completed" mini cards fanned out + clicking cursor (above the headline below 1280px),
+  Roblox-logo tiles and a Robux tile; then one line of text and a big dark "Start exploring"
+  button with a pink corner (`hero.cta`, → #robux). Section headings = small label with a rule +
+  big heading, left-aligned. Footer (`layout/footer.tsx`): centred CTA ("( label )", headline,
+  dark pill) on a pink sky with drifting blurred clouds, then a dark rounded `bg-coal` panel: order
+  lookup row (plain GET form → /check-order), dashed rule, link columns (Produk / Bantuan / Kontak /
+  store), a pink glow rising from the bottom (`animate-glow`) and a giant "ruinsblox" wordmark. Inside
+  the panel use `snow/…`, never `white/…` (white flips in dark mode). Pill buttons
+  (`rounded-full`), hover lift 1px, press scale.
+- Logo: `components/ui/logo.tsx` (SVG placeholder: pink tile, arch, one block). Icons
+  `src/app/icon.png` / `apple-icon.png` rendered from the same mark.
+- taste-skill rules followed: no tilt, hero enters once, hover/press on every control, reduced
+  motion respected. Mobile first, test at 390px and 1440px, light and dark, no horizontal scroll.
+
+## Business rules (from the client)
+
+- [Payment methods and limits]
+- [Products, delivery method, stock rules]
+- [Contacts: WhatsApp, Discord, Instagram…]
+
+## Working conventions
+
+- Run `npm run check` before calling anything done; check UI changes in the browser at phone and
+  desktop width.
+- Read a file before rewriting it; prefer small focused edits.

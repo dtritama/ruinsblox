@@ -1,0 +1,45 @@
+import type { NavItem } from "@/types";
+
+/**
+ * Language-independent brand info. Translatable copy lives in `src/i18n/dictionaries`.
+ * Contact channels are used by the FAQ section and the footer.
+ */
+export const siteConfig = {
+  name: "RUINSBLOX",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  themeColor: "#f472a8",
+  /** Show/hide switches for small UI pieces (texts stay in the dictionaries). */
+  ui: {
+    /** Small label pill above each section title (e.g. "TOP UP ROBUX"). */
+    showEyebrows: true,
+    /** "Beli Robux" / "Lihat item" buttons under the hero text. */
+    showHeroButtons: true,
+  },
+  /**
+   * Default contacts — empty until the client sends them (the owner can also fill them in at
+   * /admin/content). An empty channel is hidden everywhere.
+   */
+  contact: {
+    discord: {
+      url: "",
+    },
+    whatsapp: {
+      /** International format without "+" (used by wa.me), e.g. "6281234567890". */
+      number: "",
+    },
+    whatsappGroup: {
+      url: "",
+    },
+  },
+} as const;
+
+export const navItems: readonly NavItem[] = [
+  { key: "robux", href: "/robux" },
+  { key: "gamepass", href: "/gamepass" },
+  { key: "shop", href: "#shop" },
+  { key: "deals", href: "#deals" },
+  { key: "leaderboard", href: "#leaderboard" },
+  { key: "reviews", href: "#reviews" },
+  { key: "faq", href: "#faq" },
+  { key: "checkOrder", href: "/check-order" },
+];
