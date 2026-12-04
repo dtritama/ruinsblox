@@ -98,11 +98,15 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
   Store h1/h2 = Poppins semibold with tight tracking (`[data-store]`, `font-display`);
   `.text-highlight` = pink words with a soft pink marker underline.
 - Layout: floating pill navbar, full-screen mobile menu with big links. **Hero** (Devan's reference,
-  2026-12-04): centred three-line extrabold headline (`hero.lines` + pink `hero.highlight`) with
-  objects between the words, all sized in `em`: pink toggle switching on, a pocket with 4 real
-  "order completed" mini cards fanned out + clicking cursor (above the headline below 1280px),
-  Roblox-logo tiles and a Robux tile; then one line of text and a big dark "Start exploring"
-  button with a pink corner (`hero.cta`, → #robux). Section headings = small label with a rule +
+  2026-12-04, second version): pink sky fading to white with big white cloud banks (left / right + low ones; `CloudBank`),
+  "( status )" label (store open / pre-order), two-line headline (`hero.lines.0`; `hero.lines.1` +
+  pink `hero.highlight`), one line of text, dark pill `hero.cta` (→ #robux) + outline pill
+  `hero.secondary` (→ /check-order), small floating Robux / Roblox tiles beside it (lg+). Below: a
+  **card wheel** — the last real completed orders (both methods; `SAMPLE_DELIVERIES` until there are
+  any) as "Berhasil" cards on the rim of a big circle with a turning tick dial. It moves one card every
+  3.2 s (paused on hover, while dragging, off screen and under reduced motion) and can be dragged /
+  swiped left-right (vertical page scroll still works); size from the stage width (`wheelSize()`).
+  The tilt and carousel go against taste-skill rule 5 — Devan asked for them. Section headings = small label with a rule +
   big heading, left-aligned. Footer (`layout/footer.tsx`): centred CTA ("( label )", headline,
   dark pill) on a pink sky with drifting blurred clouds, then a dark rounded `bg-coal` panel: order
   lookup row (plain GET form → /check-order), dashed rule, link columns (Produk / Bantuan / Kontak /
@@ -111,7 +115,7 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
   (`rounded-full`), hover lift 1px, press scale.
 - Logo: `components/ui/logo.tsx` (SVG placeholder: pink tile, arch, one block). Icons
   `src/app/icon.png` / `apple-icon.png` rendered from the same mark.
-- taste-skill rules followed: no tilt, hero enters once, hover/press on every control, reduced
+- taste-skill rules followed (except the hero wheel, by request): hero enters once, hover/press on every control, reduced
   motion respected. Mobile first, test at 390px and 1440px, light and dark, no horizontal scroll.
 
 ## Business rules (from the client)

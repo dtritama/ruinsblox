@@ -1,13 +1,23 @@
 "use client";
 
-import { animate, m, useMotionValue, useReducedMotion, useTransform } from "motion/react";
-import { ArrowRight, BadgeCheck, CheckCircle2, ShieldCheck, UserRound } from "lucide-react";
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import {
+  animate,
+  m,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+  type MotionValue,
+  type PanInfo,
+} from "motion/react";
+import { ArrowRight, BadgeCheck, CheckCircle2, UserRound } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { useStoreSettings } from "@/components/providers/settings-provider";
-import { LogoMark } from "@/components/ui/logo";
 import { ProductArt } from "@/components/ui/product-art";
 import { RobuxIcon } from "@/components/ui/robux-icon";
+import { localeHref } from "@/i18n/config";
 import { formatNumber } from "@/i18n/format";
 import { useI18n } from "@/i18n/i18n-provider";
 import { SAMPLE_DELIVERIES, type RecentDeliveries, type RecentDelivery } from "@/lib/recent-deliveries";
@@ -16,23 +26,25 @@ import { cn } from "@/lib/utils";
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SPRING = { type: "spring", stiffness: 140, damping: 16 } as const;
 const ROBUX_ACCENT = ["#ffa3c1", "#cf2f69"] as const;
+/** Auto-advance: one card every this many ms (paused on hover, while dragging, off screen). */
+const AUTO_MS = 3200;
 
 /**
- * Home hero: a very large three-line headline with objects placed around the words — a pink
- * toggle switching on, a pocket with real "order completed" cards fanned out of it, a cursor that
- * clicks, the Roblox logo and the Robux symbol as glossy tiles — then one line of text and one
- * big "Start exploring" button. Every object is decoration (hidden from screen readers) and sized
- * in `em`, so it scales with the headline.
+ * Home hero: a pink sky with big white clouds, a bracketed status label, a
+ * two-line headline, one line of text and two pill buttons. Below it, real "order completed"
+ * cards stand on a big wheel with a tick-mark dial: the wheel turns one card at a time by itself
+ * and can be dragged left / right. The wheel is decoration (hidden from screen readers).
  */
 export function Hero({ deliveries }: { deliveries: RecentDeliveries }) {
-  const { dict } = useI18n();
+  const { locale, dict } = useI18n();
   const { storeOpen } = useStoreSettings();
   const hero = dict.hero;
   const reduce = useReducedMotion();
-  // Latest real completed orders (both methods); samples while there are none yet.
-  const real = [...deliveries["send-username"], ...deliveries.gamepass];
+  // Latest real completed orders (both methods), newest first; samples while there are none yet.
+  const real = [...deliveries["send-username"], ...deliveries.gamepass].sort((a, b) =>
+    (b.finishedAt ?? "").localeCompare(a.finishedAt ?? ""),
+  );
   const pool = real.length > 0 ? real : [...SAMPLE_DELIVERIES["send-username"], ...SAMPLE_DELIVERIES.gamepass];
-  const cards = Array.from({ length: 4 }, (_, index) => pool[index % pool.length]!);
 
   const enter = (delay: number) =>
     reduce
@@ -47,133 +59,183 @@ export function Hero({ deliveries }: { deliveries: RecentDeliveries }) {
     <section
       id="home"
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-svh flex-col justify-center overflow-hidden pt-28 pb-16 lg:pt-32"
+      className="relative isolate flex min-h-svh flex-col overflow-hidden pt-28 sm:pt-32"
     >
-      <HeroBackdrop />
+      <Sky />
 
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col items-center px-4 text-center sm:px-6 lg:px-8">
+      <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 text-center sm:px-6 lg:px-8">
+        {/* Small floating Robux / Roblox tiles beside the headline (wide screens only). */}
+        <span aria-hidden="true" className="absolute top-[42%] left-0 hidden text-[4.5rem] lg:block xl:-left-10">
+          <Float delay={0.6} reduce={reduce} from={{ x: -40, rotate: -40 }} rotate={-12}>
+            <Tile className="bg-linear-to-br from-[#3a2b32] to-coal ring-white/10">
+              <RobuxIcon className="size-[0.55em]" />
+            </Tile>
+          </Float>
+        </span>
+        <span aria-hidden="true" className="absolute top-[18%] right-0 hidden text-[4rem] lg:block xl:-right-8">
+          <Float delay={0.75} reduce={reduce} from={{ x: 40, rotate: 40 }} rotate={12} duration={5.6}>
+            <Tile className="bg-linear-to-br from-brand-300 to-brand-500 ring-white/70 dark:ring-white/20">
+              <RobloxMark className="size-[0.52em] rotate-[14deg] text-snow" />
+            </Tile>
+          </Float>
+        </span>
+
         <m.p
           {...enter(0)}
-          className="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/70 py-1.5 pr-4 pl-2 text-sm font-medium text-ink-700 backdrop-blur"
+          className="inline-flex items-center gap-2 text-[0.66rem] font-medium tracking-[0.1em] whitespace-nowrap text-ink-700 uppercase sm:gap-3 sm:text-[0.8rem] sm:tracking-[0.16em]"
         >
-          <span className="relative flex size-2.5 items-center justify-center">
-            <span
-              className={cn(
-                "absolute inset-0 rounded-full motion-safe:animate-ping",
-                storeOpen ? "bg-brand-400/70" : "bg-blush-400/70",
-              )}
-            />
-            <span className={cn("relative size-2 rounded-full", storeOpen ? "bg-brand-500" : "bg-blush-500")} />
+          <Bracket />
+          <span className="inline-flex items-center gap-2">
+            <span className="relative flex size-2 items-center justify-center">
+              <span
+                className={cn(
+                  "absolute inset-0 rounded-full motion-safe:animate-ping",
+                  storeOpen ? "bg-brand-400/70" : "bg-blush-400/70",
+                )}
+              />
+              <span className={cn("relative size-2 rounded-full", storeOpen ? "bg-brand-500" : "bg-blush-500")} />
+            </span>
+            {storeOpen ? hero.statusOpen : hero.statusClosed}
           </span>
-          {storeOpen ? hero.statusOpen : hero.statusClosed}
+          <Bracket flip />
         </m.p>
-
-        {/* Below 1280px the card fan sits above the headline (no room beside the words). */}
-        <div aria-hidden="true" className="mt-8 text-[3.4rem] md:text-[4.6rem] xl:hidden">
-          <CardPocket cards={cards} reduce={reduce} />
-        </div>
 
         <h1
           id="hero-title"
-          className="mt-6 text-[2.9rem] leading-[0.92] font-extrabold tracking-[-0.055em] text-ink-900 sm:text-7xl lg:text-[6.6rem] xl:mt-10 xl:text-[7.6rem]"
+          className="mt-5 text-[2.4rem] leading-[1.02] font-medium! tracking-[-0.045em]! text-balance text-ink-900 sm:text-6xl lg:text-[4.25rem]"
         >
-          {/* Line 1: words + toggle (+ the Roblox tile on wide screens) */}
-          <span className="flex items-center justify-center gap-[0.18em]">
-            <Deco className="hidden xl:inline-flex">
-              <Float delay={0.2} reduce={reduce} from={{ x: -60, rotate: -40 }} rotate={-14}>
-                <RobloxTile />
-              </Float>
-            </Deco>
-            <Line delay={0.1} reduce={reduce}>
-              {hero.lines[0]}
-            </Line>
-            <Deco>
-              <Float delay={0.45} reduce={reduce} from={{ x: 40, rotate: 30 }} rotate={14}>
-                <Toggle reduce={reduce} />
-              </Float>
-            </Deco>
-          </span>
-
-          {/* Line 2: pocket with order cards + words */}
-          <span className="flex items-center justify-center gap-[0.22em]">
-            <Deco className="hidden xl:inline-flex">
-              <CardPocket cards={cards} reduce={reduce} />
-            </Deco>
-            <Line delay={0.2} reduce={reduce}>
-              {hero.lines[1]}
-            </Line>
-          </span>
-
-          {/* Line 3: pink words + glossy tiles */}
-          <span className="flex items-center justify-center gap-[0.2em]">
-            <Line delay={0.3} reduce={reduce} className="text-brand-500">
-              {hero.highlight}
-            </Line>
-            <Deco>
-              <TileStack reduce={reduce} />
-            </Deco>
-          </span>
+          <Line delay={0.1} reduce={reduce}>
+            {hero.lines[0]}
+          </Line>{" "}
+          <Line delay={0.2} reduce={reduce}>
+            {hero.lines[1]} <span className="text-brand-500">{hero.highlight}</span>
+          </Line>
         </h1>
 
-        <m.p {...enter(0.55)} className="mt-8 max-w-xl text-base text-pretty text-ink-500 sm:text-lg">
+        <m.p {...enter(0.45)} className="mt-5 max-w-xl text-base text-pretty text-ink-500 sm:text-lg">
           {hero.description}
         </m.p>
 
-        <m.div {...enter(0.7)} className="mt-9 w-full max-w-md">
-          <StartButton href="#robux">{hero.cta}</StartButton>
+        <m.div {...enter(0.6)} className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="#robux"
+            className="group inline-flex h-12 items-center gap-2 rounded-full bg-coal px-6 text-sm font-semibold text-snow shadow-[0_14px_30px_-14px_rgb(34_22_28/0.7)] transition-[transform,background-color] duration-200 hover:-translate-y-px hover:bg-coal-700 active:translate-y-0 active:scale-[0.97] dark:bg-brand-400 dark:text-coal dark:hover:bg-brand-300"
+          >
+            {hero.cta}
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+          </a>
+          <Link
+            href={localeHref(locale, "/check-order")}
+            className="inline-flex h-12 items-center rounded-full border border-ink-900/25 bg-white/50 px-6 text-sm font-semibold text-ink-900 backdrop-blur transition-[transform,background-color,border-color] duration-200 hover:-translate-y-px hover:border-ink-900/50 hover:bg-white active:translate-y-0 active:scale-[0.97]"
+          >
+            {hero.secondary}
+          </Link>
         </m.div>
       </div>
+
+      <CardWheel pool={pool} reduce={reduce} />
     </section>
   );
 }
 
-function HeroBackdrop() {
+/** "(" / ")" drawn as a thin bracket, like a quote mark around the label. */
+function Bracket({ flip = false }: { flip?: boolean }) {
   return (
-    <div aria-hidden="true" className="absolute inset-0 -z-10">
-      <div className="absolute inset-0 bg-linear-to-b from-brand-50/80 via-white to-white dark:from-brand-50 dark:via-(--page-bg) dark:to-(--page-bg)" />
-      <div className="absolute inset-0 bg-grid mask-[radial-gradient(ellipse_at_50%_45%,black_15%,transparent_65%)]" />
-      <div className="absolute top-[18%] left-1/2 size-[46rem] -translate-x-1/2 rounded-full bg-brand-100/70 blur-3xl dark:opacity-50" />
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 8 24"
+      className={cn("text-ink-400 h-5 w-2", flip && "-scale-x-100")}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+    >
+      <path d="M6.5 1.5C3 5 1.5 8.5 1.5 12s1.5 7 5 10.5" />
+    </svg>
+  );
+}
+
+/** Sky behind the hero: pink at the top melting into white, with big white cloud banks on both sides. */
+function Sky() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <div className="absolute inset-0 bg-linear-to-b from-[#f7b3cb] via-[#fbd5e3] via-45% to-white to-85% dark:from-[#3a1626] dark:via-[#1d0f16] dark:to-(--page-bg)" />
+      <CloudBank className="top-[6%] -left-[11rem] w-[22rem] sm:-left-[9rem] sm:w-[28rem] lg:-left-[5rem] lg:w-[30rem]" />
+      <CloudBank
+        flip
+        className="top-[12%] -right-[11rem] w-[22rem] [animation-delay:-9s] sm:-right-[9rem] sm:w-[28rem] lg:-right-[5rem] lg:w-[30rem]"
+      />
+      {/* Low clouds rising behind the card wheel. */}
+      <CloudBank low className="bottom-[2%] -left-[10rem] w-[38rem] [animation-delay:-4s] lg:w-[52rem]" />
+      <CloudBank low flip className="-right-[10rem] bottom-[6%] w-[38rem] [animation-delay:-13s] lg:w-[52rem]" />
     </div>
   );
 }
 
-/** One headline line: rises out of a mask on load. */
-function Line({
-  children,
-  delay,
-  reduce,
-  className,
-}: {
-  children: ReactNode;
-  delay: number;
-  reduce: boolean | null;
-  className?: string;
-}) {
+/** Puffs of one cloud bank: [left %, top %, size % of the bank width]. Tall wall bulging right. */
+const TALL_PUFFS = [
+  [0, 0, 46],
+  [14, 6, 42],
+  [26, 15, 38],
+  [16, 22, 50],
+  [34, 30, 40],
+  [6, 34, 56],
+  [28, 42, 46],
+  [12, 50, 58],
+  [38, 56, 40],
+  [0, 62, 64],
+  [26, 68, 54],
+  [44, 76, 44],
+  [8, 80, 66],
+] as const;
+/** Wide, low bank (along the bottom). */
+const LOW_PUFFS = [
+  [0, 30, 34],
+  [18, 14, 36],
+  [36, 22, 30],
+  [50, 34, 28],
+  [8, 46, 40],
+  [30, 44, 38],
+  [56, 52, 30],
+  [70, 60, 26],
+] as const;
+
+/** A big soft cloud made of overlapping white puffs, drifting slowly. */
+function CloudBank({ className, flip = false, low = false }: { className?: string; flip?: boolean; low?: boolean }) {
+  const puffs = low ? LOW_PUFFS : TALL_PUFFS;
   return (
-    <span className="inline-block overflow-hidden pt-[0.04em] pb-[0.1em]">
-      <m.span
-        initial={reduce ? false : { y: "110%" }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.95, delay, ease: EASE }}
-        className={cn("inline-block whitespace-nowrap", className)}
-      >
-        {children}
-      </m.span>
+    <span
+      className={cn(
+        "absolute block animate-cloud [--puff:rgb(255_255_255)] dark:[--puff:rgb(255_236_244/0.07)]",
+        low ? "aspect-[2.6]" : "aspect-[0.75]",
+        className,
+      )}
+    >
+      <span className={cn("absolute inset-0 block", flip && "-scale-x-100")}>
+        {puffs.map(([left, top, size], index) => (
+          <span
+            key={index}
+            className="absolute aspect-square rounded-full bg-[radial-gradient(closest-side,var(--puff)_68%,transparent)]"
+            style={{ left: `${left}%`, top: `${top}%`, width: `${size}%` }}
+          />
+        ))}
+      </span>
     </span>
   );
 }
 
-/** Decoration inside the heading: hidden from screen readers, normal text styles reset. */
-function Deco({ children, className }: { children: ReactNode; className?: string }) {
+/** One headline line: rises out of a mask on load. */
+function Line({ children, delay, reduce }: { children: ReactNode; delay: number; reduce: boolean | null }) {
   return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "relative inline-flex shrink-0 items-center leading-normal font-normal tracking-normal select-none",
-        className,
-      )}
-    >
-      {children}
+    <span className="block overflow-hidden pt-[0.04em] pb-[0.1em]">
+      <m.span
+        initial={reduce ? false : { y: "110%" }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.95, delay, ease: EASE }}
+        className="inline-block"
+      >
+        {children}
+      </m.span>
     </span>
   );
 }
@@ -185,7 +247,6 @@ function Float({
   reduce,
   from,
   rotate,
-  bob = 0.06,
   duration = 5,
 }: {
   children: ReactNode;
@@ -193,7 +254,6 @@ function Float({
   reduce: boolean | null;
   from: { x?: number; y?: number; rotate?: number };
   rotate: number;
-  bob?: number;
   duration?: number;
 }) {
   return (
@@ -205,7 +265,7 @@ function Float({
     >
       <m.span
         className="inline-flex"
-        animate={reduce ? undefined : { y: [`0em`, `-${bob}em`, `0em`] }}
+        animate={reduce ? undefined : { y: ["0em", "-0.08em", "0em"] }}
         transition={{ duration, repeat: Infinity, ease: "easeInOut", delay: delay + 1 }}
       >
         {children}
@@ -214,148 +274,7 @@ function Float({
   );
 }
 
-/** Pink switch that flips on shortly after the page loads. */
-function Toggle({ reduce }: { reduce: boolean | null }) {
-  return (
-    <m.span
-      className="relative inline-flex h-[0.62em] w-[1.25em] items-center rounded-full p-[0.07em] shadow-[0_0.12em_0.3em_-0.08em_rgb(207_47_105/0.6),inset_0_-0.04em_0.06em_rgb(0_0_0/0.15)] ring-[0.05em] ring-white"
-      initial={reduce ? false : { backgroundColor: "#d9cdd3" }}
-      animate={{ backgroundColor: "#f774a0" }}
-      transition={{ delay: 1.1, duration: 0.4 }}
-    >
-      <span className="pointer-events-none absolute inset-x-[0.12em] top-[0.06em] h-[0.18em] rounded-full bg-white/40" />
-      <m.span
-        className="relative size-[0.48em] rounded-full bg-snow shadow-[0_0.04em_0.1em_rgb(0_0_0/0.25)]"
-        initial={reduce ? false : { x: "0em" }}
-        animate={{ x: "0.63em" }}
-        transition={{ delay: 1.1, ...SPRING }}
-      />
-    </m.span>
-  );
-}
-
-const fan = [
-  { rotate: -34, x: -0.95, y: -0.1 },
-  { rotate: -18, x: -0.4, y: -0.32 },
-  { rotate: -4, x: 0.18, y: -0.42 },
-  { rotate: 12, x: 0.78, y: -0.3 },
-] as const;
-
-const tones = [
-  "bg-white text-ink-900 ring-ink-900/10 dark:bg-[#2a1d23] dark:ring-white/10",
-  "bg-blush-200 text-coal ring-black/5 dark:bg-blush-300",
-  "bg-coal text-snow ring-white/10",
-  "bg-brand-300 text-coal ring-black/5",
-] as const;
-
-/**
- * A dark-rimmed pocket with four small "order completed" cards fanned out of it, and a cursor
- * that clicks on it. Hover spreads the fan a little more.
- */
-function CardPocket({ cards, reduce }: { cards: RecentDelivery[]; reduce: boolean | null }) {
-  return (
-    <m.span
-      className="group/pocket relative inline-block h-[1.35em] w-[2.9em]"
-      initial={reduce ? false : { opacity: 0, y: "0.3em" }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: 0.25, ease: EASE }}
-    >
-      {cards.map((card, index) => {
-        const spot = fan[index]!;
-        return (
-          <m.span
-            key={index}
-            className="absolute bottom-[0.18em] left-[0.75em] origin-bottom"
-            style={{ zIndex: index + 1 }}
-            initial={reduce ? false : { rotate: 0, x: "0em", y: "0.5em", opacity: 0 }}
-            animate={{ rotate: spot.rotate, x: `${spot.x}em`, y: `${spot.y}em`, opacity: 1 }}
-            transition={{ ...SPRING, delay: 0.55 + index * 0.12 }}
-          >
-            <span className="block transition-transform duration-500 ease-out group-hover/pocket:-translate-y-[0.08em]">
-              <MiniOrderCard card={card} tone={tones[index]!} />
-            </span>
-          </m.span>
-        );
-      })}
-
-      {/* Front of the pocket: frosted glass with a dark rim, covering the cards' lower half. */}
-      <span className="absolute inset-x-0 bottom-0 z-10 h-[0.62em] rounded-[0.2em] border-[0.055em] border-coal bg-white/55 shadow-[0_0.18em_0.35em_-0.15em_rgb(34_22_28/0.45)] backdrop-blur-md dark:bg-white/10" />
-
-      {/* Cursor clicking on the pocket. */}
-      <m.span
-        className="absolute right-[0.32em] -bottom-[0.38em] z-20"
-        initial={reduce ? false : { opacity: 0, x: "0.4em", y: "0.4em" }}
-        animate={{ opacity: 1, x: 0, y: 0 }}
-        transition={{ ...SPRING, delay: 1.2 }}
-      >
-        <m.span
-          className="block"
-          animate={reduce ? undefined : { scale: [1, 1, 0.82, 1, 1] }}
-          transition={{ duration: 3, repeat: Infinity, times: [0, 0.7, 0.78, 0.86, 1], delay: 2 }}
-        >
-          <Cursor />
-        </m.span>
-      </m.span>
-    </m.span>
-  );
-}
-
-/** Small "order completed" card (decoration): avatar, masked name, badge, Robux received. */
-function MiniOrderCard({ card, tone }: { card: RecentDelivery; tone: string }) {
-  const { locale, dict } = useI18n();
-  const copy = dict.hero.card;
-  return (
-    <span
-      className={cn(
-        "flex h-[1em] w-[1.45em] flex-col justify-between rounded-[0.1em] p-[0.09em] text-left shadow-[0_0.1em_0.25em_-0.08em_rgb(34_22_28/0.35)] ring-1",
-        tone,
-      )}
-    >
-      <span className="flex items-center justify-between gap-[0.05em]" style={{ fontSize: "0.09em" }}>
-        <span className="flex min-w-0 items-center gap-[0.4em]">
-          {card.avatarUrl ? (
-            // Roblox CDN headshot (allowed in the CSP).
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={card.avatarUrl} alt="" className="size-[2.2em] shrink-0 rounded-full bg-white/60" />
-          ) : (
-            <LogoMark size={22} className="size-[2.2em]" />
-          )}
-          <span className="truncate text-[1em] font-semibold opacity-80">{card.name}</span>
-        </span>
-        <span className="inline-flex shrink-0 items-center gap-[0.25em] rounded-full bg-black/8 px-[0.6em] py-[0.25em] text-[0.85em] font-semibold dark:bg-white/10">
-          <BadgeCheck className="size-[1.1em]" />
-          {copy.success}
-        </span>
-      </span>
-      <span style={{ fontSize: "0.09em" }}>
-        <span className="block text-[0.8em] font-semibold tracking-[0.12em] uppercase opacity-60">
-          {copy.youReceived}
-        </span>
-        <span className="mt-[0.2em] flex items-center gap-[0.35em] text-[2.7em] leading-none font-extrabold tracking-tight">
-          <RobuxIcon className="size-[0.85em]" />
-          {formatNumber(card.robux, locale)}
-        </span>
-      </span>
-    </span>
-  );
-}
-
-/** Arrow cursor with a white edge. */
-function Cursor() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-[0.55em] drop-shadow-[0_0.06em_0.08em_rgb(34_22_28/0.35)]">
-      <path
-        d="M4 2.5 20 11l-7.1 1.9L9.3 20 4 2.5Z"
-        fill="#22161c"
-        stroke="#ffffff"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-/** Glossy rounded tile (shared look for the Roblox, Robux and shield tiles). */
+/** Glossy rounded tile (Robux / Roblox tiles). */
 function Tile({ className, style, children }: { className?: string; style?: CSSProperties; children: ReactNode }) {
   return (
     <span
@@ -365,63 +284,18 @@ function Tile({ className, style, children }: { className?: string; style?: CSSP
         className,
       )}
     >
-      {/* Top shine */}
       <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-linear-to-b from-white/35 to-transparent" />
       {children}
     </span>
   );
 }
 
-/** The Roblox logo shape (tilted square with a square hole) on a silver tile. */
-function RobloxTile() {
+/** The Roblox logo shape (tilted square with a square hole). */
+function RobloxMark({ className }: { className?: string }) {
   return (
-    <Tile className="bg-linear-to-br from-white to-[#e7dde2] ring-white dark:from-[#3a2b32] dark:to-[#22161c] dark:ring-white/10">
-      <svg viewBox="0 0 100 100" className="size-[0.58em] rotate-[14deg]">
-        <path
-          fill="currentColor"
-          className="text-coal dark:text-snow"
-          fillRule="evenodd"
-          d="M4 0h92a4 4 0 0 1 4 4v92a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Zm33 37v26h26V37H37Z"
-        />
-      </svg>
-    </Tile>
-  );
-}
-
-/** Robux symbol tile, Roblox logo tile and a pink "safe" tile, overlapping. */
-function TileStack({ reduce }: { reduce: boolean | null }) {
-  return (
-    <span className="relative inline-flex h-[1.2em] w-[2.2em] items-center">
-      <span className="absolute top-[0.02em] left-0" style={{ zIndex: 1 }}>
-        <Float delay={0.6} reduce={reduce} from={{ y: 40, rotate: -30 }} rotate={-10} duration={4.6}>
-          <Tile className="bg-linear-to-br from-[#3a2b32] to-coal ring-white/10">
-            <RobuxIcon className="size-[0.55em]" />
-          </Tile>
-        </Float>
-      </span>
-      <span className="absolute top-[0.18em] left-[0.58em]" style={{ zIndex: 2 }}>
-        <Float delay={0.72} reduce={reduce} from={{ y: 50, rotate: 30 }} rotate={6} duration={5.4}>
-          <Tile className="bg-white/60 ring-white backdrop-blur-md dark:bg-white/10 dark:ring-white/15">
-            <ShieldCheck className="size-[0.5em] text-brand-500" strokeWidth={2.2} />
-          </Tile>
-        </Float>
-      </span>
-      <span className="absolute top-[0.3em] left-[1.18em]" style={{ zIndex: 3 }}>
-        <Float delay={0.84} reduce={reduce} from={{ y: 60, rotate: -20 }} rotate={-8} duration={5}>
-          <Tile className="bg-linear-to-br from-brand-300 to-brand-500 ring-white/70 dark:ring-white/20">
-            <RobloxMarkWhite />
-          </Tile>
-        </Float>
-      </span>
-    </span>
-  );
-}
-
-function RobloxMarkWhite() {
-  return (
-    <svg viewBox="0 0 100 100" className="size-[0.52em] rotate-[14deg]">
+    <svg viewBox="0 0 100 100" className={className}>
       <path
-        fill="#ffffff"
+        fill="currentColor"
         fillRule="evenodd"
         d="M4 0h92a4 4 0 0 1 4 4v92a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Zm33 37v26h26V37H37Z"
       />
@@ -429,27 +303,246 @@ function RobloxMarkWhite() {
   );
 }
 
-/** Big dark button with a pink corner that grows on hover. */
-function StartButton({ href, children }: { href: string; children: ReactNode }) {
+/* ------------------------------------------------------------------------------------------------
+ * The card wheel
+ * ---------------------------------------------------------------------------------------------- */
+
+/** Wheel size for a stage width: radius, card width and how many cards fill the full circle. */
+function wheelSize(width: number) {
+  const small = width < 640;
+  const cardW = small ? 148 : width < 1024 ? 180 : 200;
+  const radius = Math.round(Math.min(Math.max(width * 0.5, 330), 700));
+  // Cards sit about 1.45 card widths apart along the rim; the count must close the circle.
+  const count = Math.max(8, Math.round((2 * Math.PI * radius) / (cardW * 1.45)));
+  return { cardW, cardH: Math.round(cardW * 1.2), radius, count, step: 360 / count };
+}
+
+/** Angle wrapped into -180…180. */
+const wrap = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
+
+const tones = [
+  "bg-snow text-coal ring-black/5",
+  "bg-brand-200 text-coal ring-black/5 dark:bg-brand-300",
+  "bg-[#ffe6d4] text-coal ring-black/5",
+  "bg-coal text-snow ring-white/10",
+] as const;
+
+function CardWheel({ pool, reduce }: { pool: RecentDelivery[]; reduce: boolean | null }) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(1280);
+  const { cardW, cardH, radius, count, step } = wheelSize(width);
+  const angle = useMotionValue(0);
+  const inView = useInView(stageRef, { margin: "-10% 0px" });
+  const [hovered, setHovered] = useState(false);
+  const [dragging, setDragging] = useState(false);
+
+  // Measure the stage so the wheel fits phones and wide screens.
+  useEffect(() => {
+    const node = stageRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry!.contentRect.width)));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const snapTo = (target: number, velocity = 0) => {
+    const snapped = Math.round(target / step) * step;
+    animate(angle, snapped, reduce ? { duration: 0 } : { type: "spring", stiffness: 120, damping: 20, velocity });
+  };
+
+  // Auto-advance: the next card on the right moves to the centre.
+  useEffect(() => {
+    if (reduce || !inView || hovered || dragging) return;
+    const timer = window.setInterval(() => snapTo(angle.get() - step), AUTO_MS);
+    return () => window.clearInterval(timer);
+    // snapTo only reads refs / current values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduce, inView, hovered, dragging, step]);
+
+  // Dragging moves the rim with the pointer (px → degrees along the rim).
+  const degPerPx = 180 / (Math.PI * radius);
+  const onPan = (_: PointerEvent, info: PanInfo) => angle.set(angle.get() + info.delta.x * degPerPx);
+  const onPanEnd = (_: PointerEvent, info: PanInfo) => {
+    setDragging(false);
+    const fling = info.velocity.x * degPerPx;
+    snapTo(angle.get() + fling * 0.25, fling);
+  };
+
+  const cards = Array.from({ length: count }, (_, index) => pool[index % pool.length]!);
+  const dialRadius = radius - cardH - 28;
+  const stageH = cardH + Math.round(radius * 0.3);
+
   return (
-    <span className="block rounded-[1.4rem] bg-ink-900/5 p-1.5 ring-1 ring-ink-900/5 dark:bg-white/5 dark:ring-white/10">
-      <a
-        href={href}
-        className="group relative flex h-16 w-full items-center justify-center overflow-hidden rounded-2xl bg-coal text-lg font-semibold text-snow shadow-[0_18px_40px_-18px_rgb(34_22_28/0.8),inset_0_1px_0_rgb(255_255_255/0.12)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]"
+    <m.div
+      ref={stageRef}
+      aria-hidden="true"
+      initial={reduce ? false : { opacity: 0, y: 60 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 1, delay: 0.5, ease: EASE }}
+      onPanStart={() => setDragging(true)}
+      onPan={onPan}
+      onPanEnd={onPanEnd}
+      onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      className="relative mt-10 w-full cursor-grab touch-pan-y select-none active:cursor-grabbing sm:mt-12"
+      style={{ height: stageH }}
+    >
+      {/* Dial: a soft white disc with tick marks that turns with the cards. */}
+      <div
+        className="absolute left-1/2 -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_255_255/0.95)_80%,rgb(255_255_255/0.6)_96%,transparent)] dark:bg-[radial-gradient(closest-side,rgb(255_255_255/0.05)_80%,transparent)]"
+        style={{ top: radius - dialRadius, width: dialRadius * 2, height: dialRadius * 2 }}
       >
-        {/* Fine grain on the dark surface. */}
-        <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.07)_1px,transparent_1px)] bg-size-[6px_6px]" />
-        <span className="relative">{children}</span>
-        <ArrowRight
-          aria-hidden="true"
-          className="relative ml-2 size-5 transition-transform duration-300 group-hover:translate-x-1"
+        <Ticks angle={angle} radius={dialRadius} />
+      </div>
+
+      {cards.map((card, index) => (
+        <WheelCard
+          key={index}
+          card={card}
+          tone={tones[index % tones.length]!}
+          base={index * step}
+          angle={angle}
+          radius={radius}
+          cardW={cardW}
+          cardH={cardH}
+          step={step}
         />
-        <span
-          aria-hidden="true"
-          className="absolute top-2 right-2 size-12 origin-top-right rounded-tr-xl bg-linear-to-bl from-brand-300 to-brand-500 transition-transform duration-300 [clip-path:polygon(0_0,100%_0,100%_100%)] group-hover:scale-125"
-        />
-      </a>
-    </span>
+      ))}
+
+      {/* Fade the lower rim into the page. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-white via-white/80 to-transparent dark:from-(--page-bg) dark:via-(--page-bg)/80" />
+    </m.div>
+  );
+}
+
+/** Tick marks around the dial's rim (every 3°, a longer one every 15°). */
+function Ticks({ angle, radius }: { angle: MotionValue<number>; radius: number }) {
+  const size = radius * 2;
+  const ticks = Array.from({ length: 120 }, (_, index) => index * 3);
+  return (
+    <m.svg
+      viewBox={`0 0 ${size} ${size}`}
+      className="absolute inset-0 size-full text-ink-900/35 dark:text-white/25"
+      style={{ rotate: angle }}
+    >
+      {ticks.map((deg) => {
+        const long = deg % 15 === 0;
+        return (
+          <line
+            key={deg}
+            x1={radius}
+            y1={6}
+            x2={radius}
+            y2={long ? 22 : 15}
+            stroke="currentColor"
+            strokeWidth={long ? 1.6 : 1.1}
+            strokeLinecap="round"
+            transform={`rotate(${deg} ${radius} ${radius})`}
+          />
+        );
+      })}
+    </m.svg>
+  );
+}
+
+/** One card on the rim: rotated around the wheel's centre, fading out towards the sides. */
+function WheelCard({
+  card,
+  tone,
+  base,
+  angle,
+  radius,
+  cardW,
+  cardH,
+  step,
+}: {
+  card: RecentDelivery;
+  tone: string;
+  base: number;
+  angle: MotionValue<number>;
+  radius: number;
+  cardW: number;
+  cardH: number;
+  step: number;
+}) {
+  const rotate = useTransform(angle, (value) => wrap(base + value));
+  const opacity = useTransform(rotate, (deg) => Math.max(0, Math.min(1, (step * 2.6 - Math.abs(deg)) / step)));
+  const zIndex = useTransform(rotate, (deg) => 100 - Math.round(Math.abs(deg)));
+  return (
+    <m.div
+      className="absolute top-0 left-1/2"
+      style={{
+        width: cardW,
+        height: cardH,
+        marginLeft: -cardW / 2,
+        rotate,
+        opacity,
+        zIndex,
+        transformOrigin: `50% ${radius}px`,
+        fontSize: cardW / 12.5,
+      }}
+    >
+      <WheelOrderCard card={card} tone={tone} />
+    </m.div>
+  );
+}
+
+/** Compact "order completed" card on the wheel; sizes in em so it scales with the card width. */
+function WheelOrderCard({ card, tone }: { card: RecentDelivery; tone: string }) {
+  const { locale, dict } = useI18n();
+  const copy = dict.hero.card;
+  const { product, progress } = dict.hero.cards[card.method];
+  return (
+    <div
+      className={cn(
+        "flex size-full flex-col rounded-[1.6em] p-[1.1em] shadow-[0_1.6em_3em_-1.4em_rgb(34_22_28/0.45)] ring-1 transition-transform duration-300 hover:-translate-y-0.5",
+        tone,
+      )}
+    >
+      <div className="flex items-center justify-between gap-[0.5em]">
+        {card.avatarUrl ? (
+          // Roblox CDN headshot (allowed in the CSP).
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={card.avatarUrl}
+            alt=""
+            draggable={false}
+            className="size-[2.6em] shrink-0 rounded-full bg-white/70"
+          />
+        ) : (
+          <ProductArt
+            icon="coins"
+            accent={ROBUX_ACCENT}
+            className="grid size-[2.6em] shrink-0 place-items-center rounded-full"
+            iconClassName="relative size-[1.2em] text-snow"
+          />
+        )}
+        <span className="inline-flex items-center gap-[0.3em] rounded-full bg-black/8 px-[0.65em] py-[0.3em] text-[0.72em] font-semibold dark:bg-white/10">
+          <BadgeCheck className="size-[1.15em]" />
+          {copy.success}
+        </span>
+      </div>
+
+      <p className="mt-[0.8em] flex items-center gap-[0.3em] truncate text-[0.95em] font-semibold">
+        <UserRound className="size-[0.95em] shrink-0 opacity-60" />
+        <span className="truncate">{card.name}</span>
+      </p>
+      <p className="truncate text-[0.72em] opacity-60">{product}</p>
+
+      <div className="mt-auto">
+        <p className="text-[0.62em] font-semibold tracking-[0.16em] uppercase opacity-60">{copy.youReceived}</p>
+        <p className="mt-[0.2em] flex items-center gap-[0.3em] text-[2.1em] leading-none font-bold tracking-tight tabular-nums">
+          <RobuxIcon className="size-[0.8em]" />
+          {formatNumber(card.robux, locale)}
+        </p>
+        <p className="mt-[0.7em] flex items-center gap-[0.35em] truncate text-[0.7em] opacity-75">
+          <CheckCircle2 className="size-[1.1em] shrink-0" />
+          <span className="truncate">
+            {card.finishedAt ? formatFinished(card.finishedAt, locale) : progress[progress.length - 1]}
+          </span>
+        </p>
+      </div>
+    </div>
   );
 }
 
