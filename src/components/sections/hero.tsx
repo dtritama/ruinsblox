@@ -10,15 +10,12 @@ import {
   type MotionValue,
   type PanInfo,
 } from "motion/react";
-import { ArrowRight, BadgeCheck, CheckCircle2, UserRound } from "lucide-react";
+import { BadgeCheck, CheckCircle2, UserRound } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-import { useStoreSettings } from "@/components/providers/settings-provider";
 import { ProductArt } from "@/components/ui/product-art";
 import { RobuxIcon } from "@/components/ui/robux-icon";
-import { localeHref } from "@/i18n/config";
 import { formatNumber } from "@/i18n/format";
 import { useI18n } from "@/i18n/i18n-provider";
 import { SAMPLE_DELIVERIES, type RecentDeliveries, type RecentDelivery } from "@/lib/recent-deliveries";
@@ -39,8 +36,7 @@ const AUTO_MS = 3200;
  * and can be dragged left / right. The wheel is decoration (hidden from screen readers).
  */
 export function Hero({ deliveries }: { deliveries: RecentDeliveries }) {
-  const { locale, dict } = useI18n();
-  const { storeOpen } = useStoreSettings();
+  const { dict } = useI18n();
   const hero = dict.hero;
   const reduce = useReducedMotion();
   // Latest real completed orders (both methods), newest first; samples while there are none yet.
@@ -62,7 +58,7 @@ export function Hero({ deliveries }: { deliveries: RecentDeliveries }) {
     <section
       id="home"
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-svh flex-col overflow-hidden pt-28 sm:pt-32"
+      className="relative isolate flex min-h-svh flex-col overflow-hidden pt-32 sm:pt-40"
     >
       <Sky />
 
@@ -83,29 +79,9 @@ export function Hero({ deliveries }: { deliveries: RecentDeliveries }) {
           </Float>
         </span>
 
-        <m.p
-          {...enter(0)}
-          className="inline-flex items-center gap-2 text-[0.66rem] font-medium tracking-[0.1em] whitespace-nowrap text-ink-700 uppercase sm:gap-3 sm:text-[0.8rem] sm:tracking-[0.16em]"
-        >
-          <Bracket />
-          <span className="inline-flex items-center gap-2">
-            <span className="relative flex size-2 items-center justify-center">
-              <span
-                className={cn(
-                  "absolute inset-0 rounded-full motion-safe:animate-ping",
-                  storeOpen ? "bg-brand-400/70" : "bg-blush-400/70",
-                )}
-              />
-              <span className={cn("relative size-2 rounded-full", storeOpen ? "bg-brand-500" : "bg-blush-500")} />
-            </span>
-            {storeOpen ? hero.statusOpen : hero.statusClosed}
-          </span>
-          <Bracket flip />
-        </m.p>
-
         <h1
           id="hero-title"
-          className="mt-5 text-[2.4rem] leading-[1.02] font-medium! tracking-[-0.045em]! text-balance text-ink-900 sm:text-6xl lg:text-[4.25rem]"
+          className="text-[2.4rem] leading-[1.02] font-medium! tracking-[-0.045em]! text-balance text-ink-900 sm:text-6xl lg:text-[4.25rem]"
         >
           <Line delay={0.1} reduce={reduce}>
             {hero.lines[0]}
@@ -118,43 +94,10 @@ export function Hero({ deliveries }: { deliveries: RecentDeliveries }) {
         <m.p {...enter(0.45)} className="mt-5 max-w-xl text-base text-pretty text-ink-500 sm:text-lg">
           {hero.description}
         </m.p>
-
-        <m.div {...enter(0.6)} className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <a
-            href="#robux"
-            className="group inline-flex h-12 items-center gap-2 rounded-full bg-coal px-6 text-sm font-semibold text-snow shadow-[0_14px_30px_-14px_rgb(34_22_28/0.7)] transition-[transform,background-color] duration-200 hover:-translate-y-px hover:bg-coal-700 active:translate-y-0 active:scale-[0.97] dark:bg-brand-400 dark:text-coal dark:hover:bg-brand-300"
-          >
-            {hero.cta}
-            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-          </a>
-          <Link
-            href={localeHref(locale, "/check-order")}
-            className="inline-flex h-12 items-center rounded-full border border-ink-900/25 bg-white/50 px-6 text-sm font-semibold text-ink-900 backdrop-blur transition-[transform,background-color,border-color] duration-200 hover:-translate-y-px hover:border-ink-900/50 hover:bg-white active:translate-y-0 active:scale-[0.97]"
-          >
-            {hero.secondary}
-          </Link>
-        </m.div>
       </div>
 
       <CardWheel pool={pool} reduce={reduce} />
     </section>
-  );
-}
-
-/** "(" / ")" drawn as a thin bracket, like a quote mark around the label. */
-function Bracket({ flip = false }: { flip?: boolean }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 8 24"
-      className={cn("text-ink-400 h-5 w-2", flip && "-scale-x-100")}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.4"
-      strokeLinecap="round"
-    >
-      <path d="M6.5 1.5C3 5 1.5 8.5 1.5 12s1.5 7 5 10.5" />
-    </svg>
   );
 }
 

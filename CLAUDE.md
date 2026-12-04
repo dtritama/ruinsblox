@@ -99,9 +99,9 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
   `.text-highlight` = pink words with a soft pink marker underline.
 - Layout: floating pill navbar, full-screen mobile menu with big links. **Hero** (Devan's reference,
   2026-12-04, second version): pink sky fading to white with big white cloud banks (left / right + low ones; `CloudBank`),
-  "( status )" label (store open / pre-order), two-line headline (`hero.lines.0`; `hero.lines.1` +
-  pink `hero.highlight`), one line of text, dark pill `hero.cta` (→ #robux) + outline pill
-  `hero.secondary` (→ /check-order), small floating Robux / Roblox tiles beside it (lg+). Below: a
+  two-line headline (`hero.lines.0`; `hero.lines.1` + pink `hero.highlight`), one line of text, small
+  floating Robux / Roblox tiles beside it (lg+). The status label and the hero buttons were removed by
+  request (2026-12-04; `hero.cta` / `statusOpen` / `statusClosed` stay in the dictionaries, unused). Below: a
   **card wheel** — the last real completed orders (both methods; `SAMPLE_DELIVERIES` until there are
   any) as white order cards (like MOSHERBLOX's: logo, "Pesanan" + date, "Berhasil", product + masked
   name, "Kamu menerima" Robux box, the 3 steps; fixed colours, also in dark mode) on the rim of a big circle with a turning tick dial. It moves one card every

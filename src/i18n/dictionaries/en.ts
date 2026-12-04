@@ -72,7 +72,6 @@ export const en: Dictionary = {
     description:
       "Robux straight to your username, plus Gamepass, Roblox Premium, gift cards and in-game items. You pay, we deliver, you play.",
     cta: "Start exploring",
-    secondary: "Check order",
     statusOpen: "Store open, orders processed now",
     statusClosed: "Store closed for now, pre-orders still open",
     buyRobux: "Buy Robux",

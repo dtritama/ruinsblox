@@ -75,7 +75,6 @@ export const id = {
     description:
       "Robux langsung ke username kamu, plus Gamepass, Roblox Premium, gift card dan item game. Kamu bayar, kami kirim, kamu tinggal main.",
     cta: "Start exploring",
-    secondary: "Cek pesanan",
     statusOpen: "Toko buka, pesanan diproses sekarang",
     statusClosed: "Toko lagi tutup, kamu tetap bisa pre-order",
     buyRobux: "Beli Robux",

@@ -105,8 +105,6 @@ export const TEXT_GROUPS: TextGroup[] = [
       { path: "hero.lines.1", label: "Judul besar: baris 2" },
       { path: "hero.highlight", label: "Judul besar: akhir baris 2 (pink)" },
       { path: "hero.description", label: "Deskripsi", multiline: true },
-      { path: "hero.cta", label: "Tombol utama" },
-      { path: "hero.secondary", label: "Tombol kedua" },
     ],
   },
   {
