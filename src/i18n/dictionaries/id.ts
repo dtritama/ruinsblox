@@ -349,8 +349,6 @@ export const id = {
       placeholder: "RB-XXXXXXXX",
       submit: "Cek status",
     },
-    disclaimer:
-      "Tidak berafiliasi atau didukung oleh Roblox Corporation. Roblox, Robux dan nama game adalah merek dagang milik pemiliknya masing-masing.",
   },
   checkout: {
     steps: { account: "Akun", amount: "Pilih jumlah", gamepass: "Pilih gamepass", payment: "Metode pembayaran" },

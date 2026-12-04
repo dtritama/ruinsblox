@@ -154,17 +154,14 @@ export async function Footer() {
         {/* The store name, very large, lit by the glow (decoration). */}
         <p
           aria-hidden="true"
-          className="relative -mb-[0.12em] bg-linear-to-b from-snow/95 via-snow/70 to-snow/0 bg-clip-text pt-6 text-center text-[19vw] leading-[0.9] font-semibold tracking-[-0.06em] text-transparent select-none sm:pt-10"
+          className="relative bg-linear-to-b from-snow/95 via-snow/70 to-snow/0 bg-clip-text pt-6 text-center text-[19vw] leading-[0.9] font-semibold tracking-[-0.06em] text-transparent select-none sm:pt-10"
         >
           ruinsblox
         </p>
 
-        <div className="relative px-6 pb-6 text-center text-xs text-coal-700 sm:px-10">
-          <p>
-            © {siteConfig.name} · {t.rights}
-          </p>
-          <p className="mx-auto mt-1 max-w-2xl text-coal-700/80">{t.disclaimer}</p>
-        </div>
+        <p className="relative px-6 pt-4 pb-6 text-center text-xs font-medium text-coal-700 sm:px-10 sm:pt-6 sm:pb-8">
+          © {siteConfig.name} · {t.rights}
+        </p>
       </div>
     </footer>
   );

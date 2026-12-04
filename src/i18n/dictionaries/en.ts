@@ -344,8 +344,6 @@ export const en: Dictionary = {
       submit: "Check status",
     },
     rights: "All rights reserved.",
-    disclaimer:
-      "Not affiliated with or endorsed by Roblox Corporation. Roblox, Robux and game names are trademarks of their respective owners.",
   },
   checkout: {
     steps: { account: "Account", amount: "Choose amount", gamepass: "Choose gamepass", payment: "Payment method" },
