@@ -38,6 +38,7 @@ export const PRODUCT_ICONS = [
   "crown",
   "gift",
   "coins",
+  "robloxPlus",
 ] as const satisfies readonly ProductIcon[];
 
 export const PRODUCT_TAGS = ["Hot", "New", "Promo", "Best value"] as const satisfies readonly ProductTag[];

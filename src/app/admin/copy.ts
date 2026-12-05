@@ -194,6 +194,7 @@ export const adminCopy = {
       crown: "Mahkota",
       gift: "Hadiah",
       coins: "Robux",
+      robloxPlus: "Roblox Plus",
     },
     image: "Gambar sendiri",
     imageChoose: "Upload gambar",
