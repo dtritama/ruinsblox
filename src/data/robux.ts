@@ -39,8 +39,8 @@ export const robuxConfig = {
   /** Step for the − / + buttons. */
   step: 100,
   defaultAmount: 1000,
-  /** Quick-pick buttons (multiples of 100). */
-  presets: [100, 200, 300, 400, 500, 800, 1000, 1500, 2000, 3000, 5000, 10000],
+  /** Quick-pick buttons (small ones from 10 for first-time buyers; also the home slider's stops). */
+  presets: [10, 25, 50, 75, 100, 200, 300, 400, 500, 800, 1000, 1500, 2000, 3000, 5000, 10000],
   /** The IDR total is rounded up to this many rupiah. */
   roundTo: 100,
   /** The first method is the default in the panel and the one promoted across the site. */
