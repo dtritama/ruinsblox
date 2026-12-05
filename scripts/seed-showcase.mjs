@@ -82,6 +82,20 @@ const plan = [
     [5, "Buahnya dikirim pas aku online, adminnya sabar banget nunggu."],
   ],
   [5, item("grow-a-garden", "Candy Blossom", 45000), 8, [4, "Itemnya sesuai, respon admin cepat."]],
+  [6, robux(400), 10, [5, "Awalnya ragu, ternyata beneran masuk. Bakal langganan di sini."]],
+  [3, item("blox-fruits", "Dough Fruit", 99000), 11, [5, "Proses rapi, dikabarin tiap langkahnya. Mantap!"]],
+  [2, robux(200), 12, [4, "Murah dan cepat, cuma semoga ada promo lagi hehe."]],
+  // Short, casual reviews like real buyers write them (Send Username).
+  [3, robux(500), 0.1, [5, "cepet bgt prosesnya, makasih banyakkk kak 🫶"]],
+  [4, robux(200), 0.2, [5, "Luvv bgt 😍"]],
+  [5, robux(100), 0.3, [5, "fast bgt satset, thankyou min 🙌"]],
+  [6, robux(1000), 0.4, [5, "good"]],
+  [0, robux(200), 0.5, [5, "Mantap min"]],
+  [1, robux(200), 0.6, [5, "Masuknya cepet banget"]],
+  [2, robux(200), 0.8, [5, "CEPETTT BANGETTTT, GASKEUN BINTANG 5 ⭐⭐⭐⭐⭐"]],
+  [3, robux(100), 1.2, [5, "makasiii selalu fast dan trusted ✨✨✨"]],
+  [4, robux(3000), 1.5, [5, "Seperti biasaaa amanahhh dan adminnya ramah jossss"]],
+  [5, robux(400), 1.8, [5, "udah langganan disini, ga pernah kecewa 💗"]],
 ];
 
 const sql = postgres(url, { max: 1, onnotice: () => {} });

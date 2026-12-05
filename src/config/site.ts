@@ -14,6 +14,8 @@ export const siteConfig = {
     showEyebrows: false,
     /** "Beli Robux" / "Lihat item" buttons under the hero text. */
     showHeroButtons: true,
+    /** Pink bar under "why us" (safety checks + number of ways to pay). Hidden by request. */
+    showWhyStrip: false,
   },
   /**
    * Default contacts — empty until the client sends them (the owner can also fill them in at

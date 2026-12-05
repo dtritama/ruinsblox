@@ -222,9 +222,9 @@ export const id = {
   },
   features: {
     eyebrow: "Kenapa RUINSBLOX",
-    titleStart: "Dibuat oleh pemain Roblox,",
-    titleHighlight: "untuk pemain Roblox",
-    description: "Aman untuk akunmu, ramah di dompet, dan cepat saat kamu butuh.",
+    titleStart: "Dari pemain,",
+    titleHighlight: "untuk pemain.",
+    description: "Kenapa pilih kami? Akunmu tetap aman, harganya bersahabat, dan Robux sampai cepat begitu kamu bayar.",
     items: [
       {
         title: "Akunmu tetap aman.",
@@ -530,6 +530,8 @@ export const id = {
     titleHighlight: "yang sudah top up",
     description: "Ulasan asli dari pembeli yang pesanannya sudah selesai.",
     average: "{average} dari 5 · {count} ulasan",
+    outOf: "dari 5",
+    count: "{count} ulasan terverifikasi",
     verified: "Pembeli terverifikasi",
     stars: "{count} dari 5 bintang",
     pager: {

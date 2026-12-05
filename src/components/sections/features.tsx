@@ -1,9 +1,9 @@
-import { BadgePercent, Headphones, ShieldCheck, Zap, type LucideIcon } from "lucide-react";
+import { BadgePercent, Check, Headphones, ShieldCheck, Zap, type LucideIcon } from "lucide-react";
 
 import { Container } from "@/components/ui/container";
+import { siteConfig } from "@/config/site";
 import { Stagger, StaggerItem } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { waysToPay } from "@/lib/ways-to-pay";
 import { getPaymentOptions } from "@/server/payment-methods";
 import { getI18n } from "@/i18n/get-dictionary";
@@ -12,99 +12,89 @@ import { cn } from "@/lib/utils";
 /** Icons in the same order as `dict.features.items`. */
 const ICONS: readonly LucideIcon[] = [ShieldCheck, BadgePercent, Zap, Headphones];
 
+/**
+ * "Why us": heading on the left, the short line on the right; the four reasons as open columns
+ * split by hairlines (numbered, pink icon, no cards); then one pink strip with the safety checks
+ * and the number of ways to pay.
+ */
 export async function Features() {
   const { dict } = await getI18n();
-  const ways = waysToPay(await getPaymentOptions());
+  const ways = siteConfig.ui.showWhyStrip ? waysToPay(await getPaymentOptions()) : [];
   const t = dict.features;
 
   return (
     <section id="why" aria-labelledby="why-title" className="py-14 lg:py-20">
       <Container>
-        <SectionHeading
-          id="why-title"
-          align="center"
-          eyebrow={t.eyebrow}
-          title={
-            <>
-              {t.titleStart} <span className="text-highlight">{t.titleHighlight}</span>
-            </>
-          }
-          description={t.description}
-        />
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+          <SectionHeading
+            id="why-title"
+            eyebrow={t.eyebrow}
+            title={
+              <>
+                {t.titleStart} <span className="text-highlight">{t.titleHighlight}</span>
+              </>
+            }
+          />
+          <p className="max-w-sm text-base text-pretty text-ink-500 lg:justify-self-end lg:pb-2 lg:text-lg">
+            {t.description}
+          </p>
+        </div>
 
-        <Stagger className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
+        <Stagger className="mt-12 grid border-t border-brand-100 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
           {t.items.map((feature, index) => {
             const Icon = ICONS[index] ?? ShieldCheck;
-            const highlight = index === 0;
             return (
-              <StaggerItem key={index} className={cn(highlight && "md:col-span-2 lg:row-span-2")}>
-                <SpotlightCard
-                  className={cn(
-                    "flex h-full flex-col rounded-3xl border p-6 transition-transform duration-300 hover:-translate-y-1",
-                    highlight
-                      ? "border-transparent bg-linear-to-br from-brand-200 via-brand-100 to-brand-50 sm:p-8"
-                      : "border-brand-100 bg-white",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "relative grid size-12 place-items-center rounded-2xl",
-                      highlight ? "bg-white text-brand-700 shadow-sm" : "bg-brand-50 text-brand-600",
-                    )}
-                  >
-                    <Icon className="size-6" aria-hidden="true" />
+              <StaggerItem
+                key={index}
+                className={cn(
+                  "group border-b border-brand-100 py-6 sm:px-6 sm:py-8 lg:border-b-0 lg:py-10",
+                  // Hairlines between columns only.
+                  index % 2 === 1 && "sm:border-l",
+                  index % 2 === 0 && "sm:pl-0",
+                  "lg:border-l lg:pl-6 lg:first:border-l-0 lg:first:pl-0",
+                  index === t.items.length - 1 && "lg:pr-0",
+                )}
+              >
+                <div className="flex items-center justify-between">
+                  <Icon
+                    className="size-7 text-brand-500 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+                    aria-hidden="true"
+                  />
+                  <span className="text-sm font-medium text-ink-300 tabular-nums">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
-                  <h3
-                    className={cn(
-                      "relative mt-5 font-bold text-ink-900",
-                      highlight ? "text-2xl sm:text-3xl" : "text-lg",
-                    )}
-                  >
-                    {feature.title}
-                  </h3>
-                  <p
-                    className={cn(
-                      "relative mt-2 text-sm sm:text-base",
-                      highlight ? "max-w-sm text-ink-700" : "text-ink-500",
-                    )}
-                  >
-                    {feature.description}
-                  </p>
-                  {highlight ? <SafetyChecklist items={t.checklist} /> : null}
-                </SpotlightCard>
+                </div>
+                <h3 className="mt-4 text-xl font-bold text-ink-900 sm:mt-8 lg:mt-12">{feature.title}</h3>
+                <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink-500 sm:text-base">{feature.description}</p>
               </StaggerItem>
             );
           })}
-          <StaggerItem className="md:col-span-2 lg:col-span-1">
-            <div className="flex h-full flex-col justify-between rounded-3xl bg-brand-100 p-6">
-              <p className="text-sm font-medium text-brand-800">{t.waysToPay}</p>
-              <p className="mt-4 text-5xl font-extrabold text-brand-600">{ways.length}</p>
-              <p className="mt-2 text-sm text-brand-900/70">{t.waysToPayDescription}</p>
-            </div>
-          </StaggerItem>
         </Stagger>
+
+        {/* Safety checks + ways to pay: one compact pink bar (a pill on desktop). */}
+        {siteConfig.ui.showWhyStrip ? (
+          <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-brand-400 p-4 text-coal sm:p-5 lg:mt-10 lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:rounded-full lg:py-3 lg:pr-7 lg:pl-3">
+            <ul className="flex flex-wrap gap-2">
+              {t.checklist.map((item, index) => (
+                <li
+                  key={index}
+                  className="flex items-center gap-2 rounded-full bg-snow/45 py-1.5 pr-4 pl-1.5 text-sm font-semibold"
+                >
+                  <Check className="size-6 shrink-0 rounded-full bg-coal p-1.5 text-snow" aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <p className="flex shrink-0 items-center gap-3 px-1.5 lg:px-0">
+              <span className="text-3xl leading-none font-bold tracking-[-0.04em] tabular-nums">{ways.length}</span>
+              <span className="max-w-64 text-sm leading-tight">
+                <span className="block font-semibold">{t.waysToPay}</span>
+                <span className="text-coal/75">{t.waysToPayDescription}</span>
+              </span>
+            </p>
+          </div>
+        ) : null}
       </Container>
     </section>
-  );
-}
-
-function SafetyChecklist({ items }: { items: readonly string[] }) {
-  return (
-    <ul className="relative mt-auto grid gap-2 pt-8">
-      {items.map((item, index) => (
-        <li
-          key={index}
-          className="flex items-center justify-between rounded-xl bg-white/70 px-4 py-3 text-sm font-medium text-ink-900"
-        >
-          {item}
-          <span
-            className="grid size-6 place-items-center rounded-full bg-brand-400 text-xs text-coal"
-            aria-hidden="true"
-          >
-            ✓
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }

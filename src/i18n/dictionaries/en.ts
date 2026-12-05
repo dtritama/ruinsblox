@@ -218,9 +218,10 @@ export const en: Dictionary = {
   },
   features: {
     eyebrow: "Why RUINSBLOX",
-    titleStart: "Made by Roblox players,",
-    titleHighlight: "for Roblox players",
-    description: "Safe for your account, kind to your wallet and quick when you need it.",
+    titleStart: "By players,",
+    titleHighlight: "for players.",
+    description:
+      "Why choose us? Your account stays safe, prices stay friendly, and your Robux arrives fast once you pay.",
     items: [
       {
         title: "Your account stays safe.",
@@ -522,6 +523,8 @@ export const en: Dictionary = {
     titleHighlight: "say about us",
     description: "Real reviews from buyers whose orders were completed.",
     average: "{average} out of 5 · {count} reviews",
+    outOf: "out of 5",
+    count: "{count} verified reviews",
     verified: "Verified buyer",
     stars: "{count} out of 5 stars",
     pager: {

@@ -75,7 +75,8 @@ export interface PublicReviews {
   average: number | null;
 }
 
-const REVIEWS_PER_PAGE = 9;
+/** Even, so the two columns of the home reviews end level. */
+const REVIEWS_PER_PAGE = 8;
 
 /** One page of approved reviews for the home page, newest first (cached; refreshed when an admin moderates). */
 export async function getPublicReviews(page = 1): Promise<PublicReviews> {
