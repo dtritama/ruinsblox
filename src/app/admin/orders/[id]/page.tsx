@@ -14,6 +14,7 @@ import {
 } from "@/components/admin/status-badge";
 import { StatusActions } from "@/components/admin/status-actions";
 import { DeliveryProof } from "@/components/admin/delivery-proof";
+import { LoginReveal } from "@/components/admin/login-reveal";
 import { formatIDR, formatNumber, interpolate } from "@/i18n/format";
 import { getGamepassPrice } from "@/lib/robux-pricing";
 import { RobuxIcon } from "@/components/ui/robux-icon";
@@ -411,6 +412,11 @@ function OrderDetail({ order }: { order: AdminOrderDetail }) {
               {t.chatBuyer}
             </a>
           </Card>
+          {order.hasLogin ? (
+            <Card title={adminCopy.viaLogin.title} className="border-blush-300">
+              <LoginReveal orderId={order.id} username={order.account} />
+            </Card>
+          ) : null}
         </div>
       </div>
     </>

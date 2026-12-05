@@ -143,7 +143,7 @@ export const adminCopy = {
   products: {
     title: "Produk",
     description:
-      "Produk di bagian Toko: premium, gift card dan item game. Urutan di sini sama dengan di website. Harga pesanan yang sudah dibuat tidak ikut berubah.",
+      "Produk di bagian Toko: Roblox Plus, gift card dan item game. Urutan di sini sama dengan di website. Harga pesanan yang sudah dibuat tidak ikut berubah.",
     ownerOnly: "Hanya owner yang bisa mengubah produk. Kamu login sebagai staff.",
     list: "Daftar produk",
     add: "Tambah produk",
@@ -169,11 +169,12 @@ export const adminCopy = {
     subtitleEn: "Keterangan (English)",
     subtitleEnHint: "Opsional. Kosong = pakai yang Indonesia.",
     category: "Kategori",
-    categories: { items: "Item Game", premium: "Premium", giftcard: "Gift Card" },
+    categories: { items: "Item Game", premium: "Roblox Plus", giftcard: "Gift Card" },
     delivery: "Cara kirim",
     deliveries: {
       trade: "Ke username Roblox (trade / gift di game)",
       voucher: "Kode dikirim ke email pembeli",
+      login: "Via Login (pembeli kasih username + password Roblox)",
     },
     tag: "Label di kartu",
     tags: { none: "Tanpa label", Hot: "Hot", New: "Baru", Promo: "Promo", "Best value": "Paling hemat" },
@@ -327,6 +328,18 @@ export const adminCopy = {
     rejected: "Ditolak",
     expired: "Kedaluwarsa",
   } satisfies Record<PaymentStatus, string>,
+  viaLogin: {
+    title: "Login akun (Via Login)",
+    username: "Username",
+    password: "Password",
+    reveal: "Lihat password",
+    hide: "Sembunyikan",
+    copy: "Salin",
+    copied: "Tersalin",
+    loading: "Membuka…",
+    hint: "Password dihapus otomatis saat pesanan selesai, gagal atau kedaluwarsa. Kalau ada 2-Step Verification, minta kodenya ke pembeli lewat WhatsApp.",
+    error: "Password tidak bisa dibuka (sudah dihapus, atau kunci enkripsi berubah).",
+  },
   detail: {
     back: "Semua pesanan",
     notFound: "Pesanan tidak ditemukan.",

@@ -190,6 +190,8 @@ export interface AdminOrderDetail {
   completedAt: string | null;
   /** "Bukti pengiriman" images (also shown to the buyer). */
   deliveryProofs: { file: string; url: string }[];
+  /** "Via Login": the buyer's password is stored (open order) — shown only on request. */
+  hasLogin: boolean;
   productName: string;
   productSlug: string | null;
   item: string;
@@ -241,7 +243,7 @@ export async function getOrderDetail(id: string): Promise<AdminOrderDetail | nul
   const db = getDb();
   const [order] = await db.select().from(orders).where(eq(orders.id, id)).limit(1);
   if (!order) return null;
-  const [paymentRows, eventRows, groupRows] = await Promise.all([
+  const [paymentRows, eventRows, groupRows, loginRows] = await Promise.all([
     db
       .select({ payment: payments, confirmedBy: admins.name })
       .from(payments)
@@ -257,6 +259,11 @@ export async function getOrderDetail(id: string): Promise<AdminOrderDetail | nul
     order.groupId
       ? db.select().from(orders).where(eq(orders.groupId, order.groupId)).orderBy(asc(orders.createdAt), asc(orders.id))
       : Promise.resolve([]),
+    db
+      .select({ orderId: schema.orderLogins.orderId })
+      .from(schema.orderLogins)
+      .where(eq(schema.orderLogins.orderId, id))
+      .limit(1),
   ]);
   const lead = groupRows.find((row) => row.id === order.groupId);
 
@@ -265,6 +272,7 @@ export async function getOrderDetail(id: string): Promise<AdminOrderDetail | nul
     status: order.status,
     isPreorder: order.isPreorder,
     kind: order.kind,
+    hasLogin: loginRows.length > 0,
     createdAt: order.createdAt.toISOString(),
     expiresAt: order.expiresAt.toISOString(),
     paidAt: iso(order.paidAt),

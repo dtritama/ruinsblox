@@ -3,9 +3,9 @@ import type { Dictionary } from "./id";
 /** English — must match the shape of the Indonesian dictionary (TypeScript enforces it). */
 export const en: Dictionary = {
   meta: {
-    title: "RUINSBLOX — Roblox Robux, Premium & Items Store",
+    title: "RUINSBLOX — Roblox Robux, Roblox Plus & Items Store",
     description:
-      "RUINSBLOX is a Roblox-only store: cheap Robux sent straight to your username (USN), Roblox Premium, gift cards and in-game items for Blox Fruits, Grow a Garden, Adopt Me! and more.",
+      "RUINSBLOX is a Roblox-only store: cheap Robux sent straight to your username (USN), Roblox Plus, gift cards and in-game items for Blox Fruits, Grow a Garden, Adopt Me! and more.",
     ogTitle: "RUINSBLOX — Your Roblox top-up spot.",
     keywords: [
       "buy robux",
@@ -195,11 +195,11 @@ export const en: Dictionary = {
   },
   shop: {
     eyebrow: "Roblox shop",
-    titleStart: "Premium, gift cards &",
+    titleStart: "Roblox Plus, gift cards &",
     titleHighlight: "rare in-game items",
     description: "Permanent fruits, legendary pets, Diamonds and more — delivered to your Roblox username.",
     filterLabel: "Filter by category",
-    categories: { all: "All", items: "Game Items", premium: "Premium", giftcard: "Gift Cards" },
+    categories: { all: "All", items: "Game Items", premium: "Roblox Plus", giftcard: "Gift Cards" },
     searchLabel: "Search items",
     searchPlaceholder: "Search game or item…",
     clearSearch: "Clear search",
@@ -213,7 +213,7 @@ export const en: Dictionary = {
     eyebrow: "Flash deals",
     titleStart: "Today's deals,",
     titleHighlight: "gone at midnight",
-    description: "Limited-time prices on Robux, Premium and popular items. Grab them before the timer hits zero.",
+    description: "Limited-time prices on Robux, Roblox Plus and popular items. Grab them before the timer hits zero.",
     timerLabel: "Flash deals end at midnight",
     units: { hours: "Hours", minutes: "Minutes", seconds: "Seconds" },
   },
@@ -241,7 +241,7 @@ export const en: Dictionary = {
     titleStart: "Four steps.",
     titleHighlight: "Zero hassle.",
     steps: [
-      { title: "Choose", description: "Pick a Robux amount, Premium, a gift card or an item." },
+      { title: "Choose", description: "Pick a Robux amount, Roblox Plus, a gift card or an item." },
       { title: "Enter username", description: "Type your Roblox username." },
       { title: "Pay", description: "QRIS, e-wallet, bank transfer or retail store." },
       { title: "Receive", description: "Robux straight to your username, items via trade, codes via email." },
@@ -332,7 +332,7 @@ export const en: Dictionary = {
   },
   footer: {
     description:
-      "A Roblox-only store: cheap Robux straight to your username, Roblox Premium, gift cards and in-game items.",
+      "A Roblox-only store: cheap Robux straight to your username, Roblox Plus, gift cards and in-game items.",
     lookupTitle: "Track your order, any time.",
     help: "Help",
     explore: "Explore",
@@ -367,6 +367,18 @@ export const en: Dictionary = {
         placeholder: "you@example.com",
         hint: "The redeem code is sent here.",
       },
+      login: {
+        label: "Roblox username",
+        placeholder: "e.g. Builderman_01",
+        hint: "Our admin logs in to this account to deliver your order.",
+      },
+    },
+    password: {
+      label: "Roblox password",
+      placeholder: "Your Roblox account password",
+      show: "Show password",
+      hide: "Hide password",
+      note: "Your password is stored encrypted, only admins can see it, and it's deleted as soon as the order ends. If 2-Step Verification is on, the admin will ask for the code on WhatsApp. Change your password after the order is done.",
     },
     username: {
       label: "Roblox username",
@@ -422,6 +434,7 @@ export const en: Dictionary = {
       confirmAccount: "Make sure it's the right Roblox account, then tick the confirmation.",
       duplicateAccount: "This username is already in this order. Use another account.",
       robloxNotFound: "This username doesn't exist on Roblox. Check the spelling.",
+      passwordRequired: "Enter your Roblox account password.",
     },
     robloxCheck: {
       checking: "Checking the Roblox account…",

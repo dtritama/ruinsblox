@@ -26,17 +26,17 @@ function options(slug: string, rows: readonly Row[]): ProductOption[] {
 export const products: readonly Product[] = [
   {
     slug: "roblox-premium",
-    name: "Roblox Premium",
-    subtitle: t("Robux bulanan + fitur Premium", "Monthly Robux + Premium perks"),
+    name: "Roblox Plus",
+    subtitle: t("Robux bulanan + fitur Plus", "Monthly Robux + Plus perks"),
     category: "premium",
     icon: "crown",
     accent: ["#ffcadb", "#ea4f86"],
     tag: "Best value",
     delivery: "voucher",
     options: options("roblox-premium", [
-      [t("Premium 450 · 1 Bulan", "Premium 450 · 1 Month"), 1, 62900, 69000],
-      [t("Premium 1000 · 1 Bulan", "Premium 1000 · 1 Month"), 1, 139000],
-      [t("Premium 2200 · 1 Bulan", "Premium 2200 · 1 Month"), 1, 279000],
+      [t("Plus 450 · 1 Bulan", "Plus 450 · 1 Month"), 1, 62900, 69000],
+      [t("Plus 1000 · 1 Bulan", "Plus 1000 · 1 Month"), 1, 139000],
+      [t("Plus 2200 · 1 Bulan", "Plus 2200 · 1 Month"), 1, 279000],
     ]),
   },
   {

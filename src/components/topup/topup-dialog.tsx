@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
-import { Lock, ShieldCheck, X, Zap } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Lock, ShieldCheck, X, Zap } from "lucide-react";
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { flushSync } from "react-dom";
 
@@ -53,6 +53,8 @@ export function TopUpDialog({ product, initialOptionId, onClose }: TopUpDialogPr
   const t = dict.checkout;
   const field = t.accountFields[product.delivery];
   const isEmail = getAccountFieldType(product.delivery) === "email";
+  const viaLogin = product.delivery === "login";
+  const [showPassword, setShowPassword] = useState(false);
   const errorText = (code?: OrderErrorCode) => (code ? t.errors[code] : undefined);
   const optionIds = useMemo(() => product.options.map((option) => option.id), [product]);
 
@@ -62,6 +64,7 @@ export function TopUpDialog({ product, initialOptionId, onClose }: TopUpDialogPr
     optionId: initialOptionId ?? "",
     paymentId: defaultPaymentId,
     confirmedAccount: false,
+    password: "",
   });
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -116,6 +119,7 @@ export function TopUpDialog({ product, initialOptionId, onClose }: TopUpDialogPr
         paymentId: payment.id,
         confirmedAccount: draft.confirmedAccount,
         acceptedPreorder: preorder && acceptedPreorder,
+        ...(viaLogin ? { password: draft.password } : {}),
       });
       if (created.ok) setOrder(created.order);
       else {
@@ -243,6 +247,45 @@ export function TopUpDialog({ product, initialOptionId, onClose }: TopUpDialogPr
                     <Lock className="size-3.5 shrink-0 text-brand-600" aria-hidden="true" />
                     {field.hint}
                   </p>
+                  {viaLogin ? (
+                    <div className="mt-4">
+                      <Field label={t.password.label} error={errorText(errors.password)}>
+                        {(props) => (
+                          <div className="relative">
+                            <input
+                              {...props}
+                              type={showPassword ? "text" : "password"}
+                              autoComplete="off"
+                              autoCapitalize="off"
+                              spellCheck={false}
+                              maxLength={LIMITS.passwordMax}
+                              placeholder={t.password.placeholder}
+                              value={draft.password ?? ""}
+                              onChange={(e) => update("password", e.target.value)}
+                              className={cn(inputClass(Boolean(errors.password)), "pr-12")}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword((value) => !value)}
+                              aria-label={showPassword ? t.password.hide : t.password.show}
+                              aria-pressed={showPassword}
+                              className="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-ink-500 hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:outline-none"
+                            >
+                              {showPassword ? (
+                                <EyeOff className="size-4" aria-hidden="true" />
+                              ) : (
+                                <Eye className="size-4" aria-hidden="true" />
+                              )}
+                            </button>
+                          </div>
+                        )}
+                      </Field>
+                      <p className="mt-2 flex gap-1.5 rounded-xl bg-brand-50 px-3 py-2.5 text-xs leading-relaxed text-ink-700">
+                        <KeyRound className="mt-0.5 size-3.5 shrink-0 text-brand-600" aria-hidden="true" />
+                        {t.password.note}
+                      </p>
+                    </div>
+                  ) : null}
                   <div className="mt-4">
                     <Field label={t.whatsapp.label} error={errorText(errors.whatsapp)} hint={t.whatsapp.hint}>
                       {(props) => (

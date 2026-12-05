@@ -93,6 +93,8 @@ export interface ProductOrderInput {
   confirmedAccount: boolean;
   /** The buyer agreed that this is a pre-order (needed while the store is closed). */
   acceptedPreorder: boolean;
+  /** Roblox password, only for "Via Login" products (stored encrypted, deleted when the order ends). */
+  password?: string;
 }
 
 /** Up to this many Roblox accounts in one Robux checkout (Send Username only). */

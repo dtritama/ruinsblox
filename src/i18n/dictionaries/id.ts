@@ -5,9 +5,9 @@
  */
 export const id = {
   meta: {
-    title: "RUINSBLOX — Toko Robux, Premium & Item Roblox",
+    title: "RUINSBLOX — Toko Robux, Roblox Plus & Item Roblox",
     description:
-      "RUINSBLOX adalah toko khusus Roblox: Robux murah via Send Username (USN), Roblox Premium, gift card, dan item Blox Fruits, Grow a Garden, Adopt Me! dan lainnya.",
+      "RUINSBLOX adalah toko khusus Roblox: Robux murah via Send Username (USN), Roblox Plus, gift card, dan item Blox Fruits, Grow a Garden, Adopt Me! dan lainnya.",
     ogTitle: "RUINSBLOX — Tempat top up Roblox kamu.",
     keywords: [
       "beli robux",
@@ -199,11 +199,11 @@ export const id = {
   },
   shop: {
     eyebrow: "Toko Roblox",
-    titleStart: "Premium, gift card &",
+    titleStart: "Roblox Plus, gift card &",
     titleHighlight: "item game langka",
     description: "Buah permanen, pet legendaris, Diamonds dan lainnya — dikirim ke username Roblox kamu.",
     filterLabel: "Filter kategori",
-    categories: { all: "Semua", items: "Item Game", premium: "Premium", giftcard: "Gift Card" },
+    categories: { all: "Semua", items: "Item Game", premium: "Roblox Plus", giftcard: "Gift Card" },
     searchLabel: "Cari item",
     searchPlaceholder: "Cari game atau item…",
     clearSearch: "Hapus pencarian",
@@ -217,7 +217,7 @@ export const id = {
     eyebrow: "Flash deal",
     titleStart: "Promo hari ini,",
     titleHighlight: "habis tengah malam",
-    description: "Harga terbatas untuk Robux, Premium dan item populer. Ambil sebelum waktunya habis.",
+    description: "Harga terbatas untuk Robux, Roblox Plus dan item populer. Ambil sebelum waktunya habis.",
     timerLabel: "Flash deal berakhir tengah malam",
     units: { hours: "Jam", minutes: "Menit", seconds: "Detik" },
   },
@@ -245,7 +245,7 @@ export const id = {
     titleStart: "Empat langkah.",
     titleHighlight: "Tanpa ribet.",
     steps: [
-      { title: "Pilih", description: "Pilih jumlah Robux, Premium, gift card, atau item." },
+      { title: "Pilih", description: "Pilih jumlah Robux, Roblox Plus, gift card, atau item." },
       { title: "Masukkan username", description: "Ketik username Roblox kamu." },
       { title: "Bayar", description: "QRIS, e-wallet, transfer bank, atau gerai retail." },
       { title: "Terima", description: "Robux langsung ke username, item via trade, kode via email." },
@@ -336,7 +336,7 @@ export const id = {
     secondary: "Lihat flash deal",
   },
   footer: {
-    description: "Toko khusus Roblox: Robux murah langsung ke username, Roblox Premium, gift card dan item game.",
+    description: "Toko khusus Roblox: Robux murah langsung ke username, Roblox Plus, gift card dan item game.",
     lookupTitle: "Pantau pesananmu, kapan saja.",
     help: "Bantuan",
     explore: "Jelajahi",
@@ -371,6 +371,18 @@ export const id = {
         placeholder: "kamu@contoh.com",
         hint: "Kode redeem akan dikirim ke email ini.",
       },
+      login: {
+        label: "Username Roblox",
+        placeholder: "contoh: Builderman_01",
+        hint: "Admin kami akan login ke akun ini untuk mengirim pesananmu.",
+      },
+    },
+    password: {
+      label: "Password Roblox",
+      placeholder: "Password akun Roblox kamu",
+      show: "Tampilkan password",
+      hide: "Sembunyikan password",
+      note: "Password disimpan terenkripsi, cuma bisa dilihat admin, dan otomatis dihapus begitu pesanan selesai. Kalau 2-Step Verification aktif, admin akan minta kodenya lewat WhatsApp. Setelah pesanan selesai, ganti password kamu ya.",
     },
     username: {
       label: "Username Roblox",
@@ -426,6 +438,7 @@ export const id = {
       confirmAccount: "Pastikan akun Roblox-nya benar, lalu centang konfirmasinya.",
       duplicateAccount: "Username ini sudah ada di pesanan ini. Pakai akun lain.",
       robloxNotFound: "Username ini tidak ada di Roblox. Cek lagi ejaannya.",
+      passwordRequired: "Masukkan password akun Roblox kamu.",
     },
     robloxCheck: {
       checking: "Mengecek akun Roblox…",

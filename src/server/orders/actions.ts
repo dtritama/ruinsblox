@@ -26,6 +26,8 @@ import { getCheckoutProduct } from "@/server/catalog";
 import type { Product } from "@/types";
 import { lookupRobloxUser } from "@/server/roblox/users";
 import { hasReview } from "@/server/reviews";
+import { isLoginPassword } from "@/lib/validation";
+import { loginVaultReady, sealLogin } from "@/server/orders/login-vault";
 
 /**
  * Server Actions the checkout and Check Order page call (through `orderService`).
@@ -41,6 +43,7 @@ async function create(
   settings: SiteSettings,
   acceptedPreorder: boolean,
   product?: Product,
+  password?: string,
 ): Promise<CreateOrderResult> {
   // Closed by the owner: only as a pre-order the buyer agreed to (a page opened before shows the
   // disclaimer after this error). Open again meanwhile = a normal order, whatever the page showed.
@@ -58,6 +61,12 @@ async function create(
     return { ok: false, error: "notEnoughStock" };
   }
   if (!(await rateLimit("createOrder"))) return { ok: false, error: "rateLimited" };
+  // "Via Login": never store a password unless it can be encrypted.
+  const viaLogin = kind === "product" && product?.delivery === "login";
+  if (viaLogin && !loginVaultReady()) {
+    console.error("[orders] Via Login order refused: LOGIN_ENCRYPTION_KEY is not set (32 bytes, base64)");
+    return { ok: false, error: "unavailable" };
+  }
 
   // The Roblox account the order is for: looked up here, whatever the browser showed.
   const deliversToUsername = kind === "robux" || (productSlug !== null && product?.delivery !== "voucher");
@@ -81,6 +90,7 @@ async function create(
       {
         expiryMinutes: settings.orderExpiryMinutes,
         isPreorder,
+        ...(viaLogin && isLoginPassword(password) ? { loginSecret: sealLogin(password) } : {}),
       },
     );
     // Optional ping for every new order (DISCORD_NOTIFY_NEW_ORDERS=1); after the response is sent.
@@ -233,6 +243,8 @@ export async function createProductOrderAction(input: ProductOrderInput): Promis
         paymentId: str(raw.paymentId, 40),
         confirmedAccount: raw.confirmedAccount === true,
         acceptedPreorder: raw.acceptedPreorder === true,
+        // Kept exactly as typed (passwords can have spaces); only checked for "Via Login" products.
+        password: typeof raw.password === "string" ? raw.password.slice(0, 200) : "",
       },
       payment,
       product,
@@ -240,6 +252,7 @@ export async function createProductOrderAction(input: ProductOrderInput): Promis
     settings,
     raw.acceptedPreorder === true,
     product,
+    typeof raw.password === "string" ? raw.password : undefined,
   );
 }
 

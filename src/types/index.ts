@@ -13,8 +13,10 @@ export type ProductTag = "Hot" | "New" | "Promo" | "Best value";
  * - trade:    item is traded/gifted in-game to the customer's Roblox username.
  * - voucher:  a redeem code is emailed to the customer.
  * - gift:     an in-game Gamepass is sent as a gift to the customer's Roblox username.
+ * - login:    "Via Login": the buyer gives their Roblox username + password, an admin logs in and
+ *             delivers (the password is stored encrypted and deleted when the order ends).
  */
-export type DeliveryType = "trade" | "voucher" | "gift";
+export type DeliveryType = "trade" | "voucher" | "gift" | "login";
 
 export interface ProductOption {
   id: string;

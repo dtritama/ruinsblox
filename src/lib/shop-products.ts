@@ -24,7 +24,7 @@ export const PRODUCT_CATEGORIES = ["items", "premium", "giftcard"] as const sati
 export type ShopProductCategory = (typeof PRODUCT_CATEGORIES)[number];
 
 /** Delivery a shop product can have ("gift" is for gamepasses only). */
-export const PRODUCT_DELIVERIES = ["trade", "voucher"] as const satisfies readonly DeliveryType[];
+export const PRODUCT_DELIVERIES = ["trade", "voucher", "login"] as const satisfies readonly DeliveryType[];
 
 export const PRODUCT_ICONS = [
   "apple",

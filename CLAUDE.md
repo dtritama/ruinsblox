@@ -3,7 +3,7 @@
 > Keep this file up to date as the project grows: it is what every new chat reads first.
 > Personal preferences (git, how to explain, design skill) are in `~/.claude/CLAUDE.md`.
 
-Roblox top-up store (Robux via Send Username / Gamepass, Premium, gift cards, in-game items) for an
+Roblox top-up store (Robux via Send Username / Gamepass, Roblox Plus (was Premium), gift cards, in-game items) for an
 Indonesian audience. Freelance project: Devan builds it for [client]. Target domain: [domain].
 
 **Started 2026-12-03 as a copy of MOSHERBLOX** (same architecture, order flow, admin, worker,
@@ -68,6 +68,12 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
 - **Content = data files.** Prices, products and banners live in `src/data/*`, never hard-coded in
   components. Owner-editable settings override them from the database (cached, with a tag that
   admin saves refresh).
+- **Via Login products** (`delivery: "login"`, "Cara kirim" in the product editor): the buyer gives their Roblox
+  username + password at checkout. The password is the only Roblox login the store ever keeps: encrypted
+  (AES-256-GCM, `server/orders/login-vault.ts`, key `LOGIN_ENCRYPTION_KEY` = 32 bytes base64; missing key → Via
+  Login orders are refused) in its own table `order_logins`, never in Check Order, Discord, CSV or the page HTML.
+  Admins open it with "Lihat password" on the order page (`components/admin/login-reveal.tsx` →
+  `server/admin/login-actions.ts`). `transitionOrder()` deletes it when the order is completed, failed or expired.
 - **Shop products are edited in /admin/products** (owner; staff view). The whole list is one JSON
   value in `settings` (key `catalog.products`); nothing stored = the starter list in
   `src/data/products.ts`. Rules/validation `lib/shop-products.ts`, reads `server/catalog.ts`

@@ -184,6 +184,20 @@ export const orders = pgTable(
   ],
 );
 
+/**
+ * "Via Login" products: the buyer's Roblox password, encrypted (AES-256-GCM, key in
+ * LOGIN_ENCRYPTION_KEY, see server/orders/login-vault.ts). Its own table so no order query, export
+ * or notification can pick it up by accident. Deleted when the order is completed, failed or expired.
+ */
+export const orderLogins = pgTable("order_logins", {
+  orderId: text("order_id")
+    .primaryKey()
+    .references(() => orders.id, { onDelete: "cascade" }),
+  /** "v1.<iv>.<tag>.<ciphertext>", base64url parts. */
+  secret: text("secret").notNull(),
+  createdAt: createdAt(),
+});
+
 /** Every status change (and notable action) on an order — the audit log / status history. */
 export const orderEvents = pgTable(
   "order_events",

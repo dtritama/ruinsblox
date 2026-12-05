@@ -18,7 +18,7 @@ import { SETTING_KEYS } from "@/lib/settings";
  * worker call these — never the database directly.
  */
 
-const { orders, orderEvents, payments } = schema;
+const { orders, orderEvents, payments, orderLogins } = schema;
 
 export type Actor = "system" | "buyer" | "admin" | "provider";
 
@@ -125,7 +125,13 @@ export async function createOrder(
   {
     expiryMinutes = orderConfig.expiryMinutes,
     isPreorder = false,
-  }: { expiryMinutes?: number; isPreorder?: boolean } = {},
+    loginSecret,
+  }: {
+    expiryMinutes?: number;
+    isPreorder?: boolean;
+    /** "Via Login": the buyer's password, already encrypted (login-vault.ts). */
+    loginSecret?: string;
+  } = {},
 ): Promise<Order> {
   const db = getDb();
   const provider = providerFor(quote.paymentMethod, payTo);
@@ -152,6 +158,7 @@ export async function createOrder(
           .insert(payments)
           .values(provider.createPayment({ id, total, uniqueCode }))
           .returning();
+        if (loginSecret) await tx.insert(orderLogins).values({ orderId: id, secret: loginSecret });
         await tx.insert(orderEvents).values({ orderId: id, toStatus: "pending", actor: "buyer" });
         return [created, paymentRow] as const;
       });
@@ -301,6 +308,10 @@ export async function transitionOrder(
         .where(open);
     } else if (to === "failed" && current.status === "pending") {
       await tx.update(payments).set({ status: "rejected" }).where(open);
+    }
+    // "Via Login": the buyer's password is only kept while the order is still open.
+    if (to === "completed" || to === "failed" || to === "expired") {
+      await tx.delete(orderLogins).where(eq(orderLogins.orderId, orderId));
     }
     // Delivered Robux leave the store's stock (only if the owner tracks stock; never below 0).
     if (to === "completed" && current.kind === "robux" && current.robuxAmount) {

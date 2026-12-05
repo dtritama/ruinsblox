@@ -13,6 +13,8 @@ export const LIMITS = {
   usernameMax: 20,
   emailMax: 254,
   whatsappMax: 24,
+  /** Roblox login password for "Via Login" products. */
+  passwordMax: 128,
 } as const;
 
 /** Roblox usernames: 3–20 characters, letters/digits, at most one underscore, not at the start or end. */
@@ -38,7 +40,9 @@ export type OrderErrorCode =
   /** The buyer didn't tick "Ya, ini akun Roblox saya" under the looked-up account. */
   | "confirmAccount"
   /** The server found no Roblox account with that username. */
-  | "robloxNotFound";
+  | "robloxNotFound"
+  /** "Via Login" product without the Roblox password. */
+  | "passwordRequired";
 
 export type AccountFieldType = "username" | "email";
 
@@ -99,7 +103,7 @@ function validateAccount(type: AccountFieldType, account: string): OrderErrorCod
 
 /* ---------- Product checkout (shop items, premium, gift cards, gamepasses) ---------- */
 
-export type OrderField = "account" | "whatsapp" | "option" | "payment" | "confirmAccount";
+export type OrderField = "account" | "whatsapp" | "option" | "payment" | "confirmAccount" | "password";
 export type OrderErrors = Partial<Record<OrderField, OrderErrorCode>>;
 
 export interface OrderDraft {
@@ -109,7 +113,13 @@ export interface OrderDraft {
   paymentId: string;
   /** Buyer ticked "Ya, ini akun Roblox saya" (only for products delivered to a Roblox username). */
   confirmedAccount: boolean;
+  /** Roblox password, only for "Via Login" products. */
+  password?: string;
 }
+
+/** A usable "Via Login" password: not empty, not longer than the limit (kept exactly as typed). */
+export const isLoginPassword = (value: unknown): value is string =>
+  typeof value === "string" && value.trim().length > 0 && value.length <= LIMITS.passwordMax;
 
 export function validateOrder(delivery: DeliveryType, optionIds: readonly string[], draft: OrderDraft): OrderErrors {
   const errors: OrderErrors = {};
@@ -117,6 +127,7 @@ export function validateOrder(delivery: DeliveryType, optionIds: readonly string
   const account = validateAccount(type, draft.account);
   if (account) errors.account = account;
   else if (type === "username" && !draft.confirmedAccount) errors.confirmAccount = "confirmAccount";
+  if (delivery === "login" && !isLoginPassword(draft.password)) errors.password = "passwordRequired";
   if (!normalizeWhatsapp(draft.whatsapp)) errors.whatsapp = "invalidWhatsapp";
   if (!optionIds.includes(draft.optionId)) errors.option = "pickOption";
   if (!draft.paymentId) errors.payment = "pickPayment";
