@@ -99,6 +99,7 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
   Store h1/h2 = Poppins semibold with tight tracking (`[data-store]`, `font-display`);
   `.text-highlight` = pink words with a soft pink marker underline.
 - **Home Robux section** (`sections/robux-section.tsx`, redesigned 2026-12-05 so it doesn't look like MOSHERBLOX): left = heading + plain numbered steps list (01/02/03) + limits + text link to /robux; right = a "receipt" calculator (big amount input, tick ruler slider, preset chips, perforated tear line, total + buy button). No bottom CTA banner. Heading highlight: "sesuka hati" / "as many as you like".
+- **Leaderboard** (`sections/leaderboard-*.tsx`, redesigned 2026-12-05, not like MOSHERBLOX): heading row with the Robux-sold counter (`robux-sold.tsx`, left pink rule, count-up) on the right; underlined text tabs with counts; top 3 on a podium (2-1-3 step blocks grow up on view) and ranks 4–10 as a plain hairline list beside it.
 - Layout: floating pill navbar, full-screen mobile menu with big links. **Hero** (Devan's reference,
   2026-12-04, second version): pink sky fading to white with big white cloud banks (left / right + low ones; `CloudBank`),
   two-line headline (`hero.lines.0`; `hero.lines.1` + pink `hero.highlight`), one line of text, small

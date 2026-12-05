@@ -40,36 +40,26 @@ function useCountUp(value: number) {
   return { ref, shown };
 }
 
-/** All-time Robux sold (completed orders). Fills the column next to the leaderboard on desktop. */
+/** All-time Robux sold (completed orders): a counting number set beside the leaderboard heading. */
 export function RobuxSold({ total, orders }: { total: number; orders: number }) {
   const { locale, dict } = useI18n();
   const t = dict.leaderboard.sold;
   const { ref, shown } = useCountUp(total);
   return (
-    <div
-      ref={ref}
-      className="@container relative isolate flex min-h-64 flex-1 flex-col justify-end overflow-hidden rounded-[2rem] bg-brand-400 p-6 text-coal shadow-xl shadow-brand-900/5 sm:min-h-72 sm:p-8 lg:min-h-96"
-    >
-      {/* One big Robux symbol, cut by the panel's top right corner. */}
-      <RobuxIcon
-        tone="ink"
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -right-10 -z-10 w-52 animate-float text-brand-300 sm:w-64 lg:-top-12 lg:-right-14 lg:w-[70cqi]"
-      />
-      <p className="text-base font-semibold sm:text-lg">{t.label}</p>
+    <div ref={ref} className="shrink-0 border-l-2 border-brand-400 pl-5 lg:max-w-xs">
+      <p className="text-sm font-medium text-ink-500">{t.label}</p>
       {/* Screen readers get the real number, not the counting. */}
-      <p className="mt-1">
+      <p className="mt-1 flex items-center gap-2.5">
         <span className="sr-only">{formatNumber(total, locale)} Robux</span>
+        <RobuxIcon aria-hidden="true" className="size-8 shrink-0 sm:size-10" />
         <span
           aria-hidden="true"
-          className="block text-[clamp(2.75rem,17cqi,6.5rem)] leading-none font-extrabold tracking-tight tabular-nums"
+          className="text-5xl leading-none font-bold tracking-[-0.04em] text-ink-900 tabular-nums sm:text-6xl"
         >
           {formatNumber(shown, locale)}
         </span>
       </p>
-      <p className="mt-4 max-w-sm text-sm font-medium sm:text-base">
-        {interpolate(t.orders, { count: formatNumber(orders, locale) })}
-      </p>
+      <p className="mt-2 text-sm text-ink-500">{interpolate(t.orders, { count: formatNumber(orders, locale) })}</p>
     </div>
   );
 }

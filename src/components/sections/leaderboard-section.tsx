@@ -7,7 +7,10 @@ import { LEADERBOARD_CATEGORIES } from "@/lib/leaderboard";
 import { getLeaderboard } from "@/server/leaderboard";
 import { getPublicStats } from "@/server/stats";
 
-/** All-time top buyers per category (completed orders). Hidden until there is at least one. */
+/**
+ * All-time top buyers per category (completed orders): heading + Robux-sold counter on one row,
+ * then tabs with a podium (top 3) and a list (4–10). Hidden until there is at least one.
+ */
 export async function LeaderboardSection() {
   const { dict } = await getI18n();
   const t = dict.leaderboard;
@@ -16,8 +19,8 @@ export async function LeaderboardSection() {
 
   return (
     <section id="leaderboard" aria-labelledby="leaderboard-title" className="py-14 lg:py-20">
-      <Container className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-        <div className="flex min-w-0 flex-col gap-8">
+      <Container>
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
           <SectionHeading
             id="leaderboard-title"
             eyebrow={t.eyebrow}
@@ -30,7 +33,9 @@ export async function LeaderboardSection() {
           />
           {robuxSold && robuxSold.total > 0 ? <RobuxSold total={robuxSold.total} orders={robuxSold.orders} /> : null}
         </div>
-        <LeaderboardTabs data={data} />
+        <div className="mt-12 lg:mt-16">
+          <LeaderboardTabs data={data} />
+        </div>
       </Container>
     </section>
   );
