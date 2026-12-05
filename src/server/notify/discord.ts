@@ -54,6 +54,12 @@ const adminUrl = (orderId: string) =>
 
 /** Always the real site: Discord fetches the avatar from it, also for local tests. */
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://ruinsblox.com").replace(/\/$/, "");
+/**
+ * The store logo for the vouch, only when Discord can download it (a public https site). On a local
+ * address it would show as a broken image, so it is left out and Discord shows the webhook's own
+ * avatar (set in Discord: channel settings → Integrations → Webhooks).
+ */
+const LOGO_URL = /^https:\/\/(?!localhost\b|127\.|\[::1\])/i.test(SITE_URL) ? `${SITE_URL}/apple-icon.png` : undefined;
 
 const LIME = 0xf774a0;
 const PINK = 0xf04f82;
@@ -186,13 +192,13 @@ export function vouchMessage(order: OrderSummary, number: number, avatarUrl: str
   const buyer = order.account.includes("@") ? null : maskUsername(order.account);
   return {
     username: "RUINSBLOX",
-    avatar_url: `${SITE_URL}/apple-icon.png`,
+    ...(LOGO_URL ? { avatar_url: LOGO_URL } : {}),
     allowed_mentions: { parse: [] },
     // Like "@silent": no sound or push for members.
     flags: SUPPRESS_NOTIFICATIONS,
     embeds: [
       {
-        author: { name: "RUINSBLOX", url: SITE_URL, icon_url: `${SITE_URL}/apple-icon.png` },
+        author: { name: "RUINSBLOX", url: SITE_URL, ...(LOGO_URL ? { icon_url: LOGO_URL } : {}) },
         title: "୨୧ ﹒ pesanan selesai ﹒ ♡",
         url: SITE_URL,
         // Text ornaments (no emoji), the same one on each line, so the text lines up.
