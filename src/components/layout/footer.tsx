@@ -36,18 +36,23 @@ export async function Footer() {
 
       {/* 1. Call to action */}
       <section aria-labelledby="footer-cta-title" className="relative px-4 pt-24 pb-24 text-center sm:pt-32 sm:pb-28">
-        <p className="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.18em] text-ink-700 uppercase">
-          <span aria-hidden="true" className="text-lg font-light text-ink-300">
-            (
-          </span>
-          {dict.cta.eyebrow}
-          <span aria-hidden="true" className="text-lg font-light text-ink-300">
-            )
-          </span>
-        </p>
+        {siteConfig.ui.showEyebrows ? (
+          <p className="inline-flex items-center gap-3 text-xs font-semibold tracking-[0.18em] text-ink-700 uppercase">
+            <span aria-hidden="true" className="text-lg font-light text-ink-300">
+              (
+            </span>
+            {dict.cta.eyebrow}
+            <span aria-hidden="true" className="text-lg font-light text-ink-300">
+              )
+            </span>
+          </p>
+        ) : null}
         <h2
           id="footer-cta-title"
-          className="mx-auto mt-5 max-w-3xl text-[2.25rem] leading-[1.05] text-balance text-ink-900 sm:text-5xl lg:text-6xl"
+          className={cn(
+            "mx-auto max-w-3xl text-[2.25rem] leading-[1.05] text-balance text-ink-900 sm:text-5xl lg:text-6xl",
+            siteConfig.ui.showEyebrows && "mt-5",
+          )}
         >
           {dict.cta.title}
         </h2>

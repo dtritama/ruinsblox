@@ -36,7 +36,7 @@ export function AdminShell({
             href="/admin"
             className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:outline-none"
           >
-            <Logo eager height={32} />
+            <Logo eager height={40} />
             <span className="hidden rounded-full bg-ink-900 px-2 py-0.5 text-[11px] font-bold tracking-wider text-white uppercase sm:inline">
               Admin
             </span>

@@ -11,7 +11,7 @@ export const siteConfig = {
   /** Show/hide switches for small UI pieces (texts stay in the dictionaries). */
   ui: {
     /** Small label pill above each section title (e.g. "TOP UP ROBUX"). */
-    showEyebrows: true,
+    showEyebrows: false,
     /** "Beli Robux" / "Lihat item" buttons under the hero text. */
     showHeroButtons: true,
   },

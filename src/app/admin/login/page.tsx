@@ -27,7 +27,7 @@ export default function AdminLoginPage() {
         <ThemeButton labels={adminCopy.theme} className="size-11" />
       </div>
       <div className="w-full max-w-sm">
-        <Logo eager height={44} className="mx-auto" />
+        <Logo eager height={80} className="mx-auto flex" />
         <div className="mt-6 rounded-[1.75rem] border border-brand-100 bg-white p-6 shadow-xl shadow-brand-900/5 sm:p-8">
           <h1 className="text-xl font-bold text-ink-900">{t.title}</h1>
           <p className="mt-1 text-sm text-ink-500">{t.description}</p>

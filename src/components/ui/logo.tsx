@@ -3,8 +3,7 @@ import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-import logoDark from "./logo-assets/ruinsblox-dark.png";
-import logoLight from "./logo-assets/ruinsblox-light.png";
+import logo from "./logo-assets/ruinsblox.png";
 
 interface LogoProps {
   className?: string;
@@ -17,13 +16,12 @@ interface LogoProps {
 }
 
 /**
- * RUINSBLOX logo (client's own, background removed): pink "R", black "UINS / BL X" with a blue
- * Roblox-style square as the "O" and a soft grey shadow. Dark mode swaps in a copy whose black
- * letters and shadow are flipped to white (`logo-assets/ruinsblox-dark.png`).
+ * RUINSBLOX logo (client's own, background removed): pink sticker-style "RUINS / BLOX" with a
+ * crown, stars and a ring. Works on light and dark backgrounds as is.
  */
 export function Logo({ className, eager = false, height = 40, markOnly = false }: LogoProps) {
   if (markOnly) return <LogoMark size={height} className={className} />;
-  const width = Math.round((height * logoLight.width) / logoLight.height);
+  const width = Math.round((height * logo.width) / logo.height);
   const shared = {
     width,
     height,
@@ -38,8 +36,7 @@ export function Logo({ className, eager = false, height = 40, markOnly = false }
       className={cn("inline-flex shrink-0 select-none", className)}
       style={{ width, height }}
     >
-      <Image src={logoLight} alt="" {...shared} className="size-full dark:hidden" />
-      <Image src={logoDark} alt="" {...shared} className="hidden size-full dark:block" />
+      <Image src={logo} alt="" {...shared} className="size-full" />
     </span>
   );
 }

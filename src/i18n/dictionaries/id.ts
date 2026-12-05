@@ -70,10 +70,9 @@ export const id = {
     },
   },
   hero: {
-    lines: ["Robux langsung ke akunmu.", "Main lagi, tanpa"],
-    highlight: "nunggu lama.",
-    description:
-      "Robux langsung ke username kamu, plus Gamepass, Roblox Premium, gift card dan item game. Kamu bayar, kami kirim, kamu tinggal main.",
+    lines: ["Robux untuk akunmu,", "tanpa"],
+    highlight: "ribet.",
+    description: "Cukup username Roblox kamu. Bayar, lalu biar kami yang kirim.",
     cta: "Start exploring",
     statusOpen: "Toko buka, pesanan diproses sekarang",
     statusClosed: "Toko lagi tutup, kamu tetap bisa pre-order",
@@ -108,13 +107,14 @@ export const id = {
   robuxTeaser: {
     eyebrow: "Top up Robux",
     titleStart: "Pilih Robux-mu,",
-    titleHighlight: "harga langsung muncul",
+    titleHighlight: "sesuka hati",
     description:
       "Robux via Send Username (USN): geser, ketuk, atau ketik jumlahnya, Robux dikirim langsung ke username kamu.",
     youGet: "Kamu dapat",
     sliderLabel: "Geser jumlah Robux",
     amountsLabel: "Jumlah Robux",
     method: "Via Send Username",
+    total: "Total bayar",
     buy: "Beli {amount} Robux",
     howTitle: "Cara kerja Robux via Send Username",
     steps: [

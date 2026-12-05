@@ -67,10 +67,9 @@ export const en: Dictionary = {
     },
   },
   hero: {
-    lines: ["Robux straight to your account.", "Back in the game,"],
-    highlight: "no waiting.",
-    description:
-      "Robux straight to your username, plus Gamepass, Roblox Premium, gift cards and in-game items. You pay, we deliver, you play.",
+    lines: ["Robux for your account,", "minus the"],
+    highlight: "hassle.",
+    description: "Just your Roblox username. Pay, and we take care of the rest.",
     cta: "Start exploring",
     statusOpen: "Store open, orders processed now",
     statusClosed: "Store closed for now, pre-orders still open",
@@ -105,13 +104,14 @@ export const en: Dictionary = {
   robuxTeaser: {
     eyebrow: "Robux top-up",
     titleStart: "Pick your Robux,",
-    titleHighlight: "see the price instantly",
+    titleHighlight: "as many as you like",
     description:
       "Robux via Send Username (USN): slide, tap, or type an amount and we send the Robux straight to your username.",
     youGet: "You get",
     sliderLabel: "Slide the Robux amount",
     amountsLabel: "Robux amounts",
     method: "Via Send Username",
+    total: "You pay",
     buy: "Buy {amount} Robux",
     howTitle: "How Robux via Send Username works",
     steps: [

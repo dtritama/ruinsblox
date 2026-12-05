@@ -21,7 +21,7 @@ import { useI18n } from "@/i18n/i18n-provider";
 import { SAMPLE_DELIVERIES, type RecentDeliveries, type RecentDelivery } from "@/lib/recent-deliveries";
 import { cn } from "@/lib/utils";
 
-import logoLight from "@/components/ui/logo-assets/ruinsblox-light.png";
+import logo from "@/components/ui/logo-assets/ruinsblox.png";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const SPRING = { type: "spring", stiffness: 140, damping: 16 } as const;
@@ -437,7 +437,7 @@ function WheelOrderCard({ card }: { card: RecentDelivery }) {
       <span className="absolute inset-0 translate-x-[0.5em] translate-y-[0.6em] rotate-[3deg] rounded-[1.7em] bg-[#fff3f7] shadow-[0_1em_2em_-1.2em_rgb(118_29_63/0.4)] ring-1 ring-[#ffd6e4]" />
       <div className="relative flex size-full flex-col rounded-[1.7em] bg-snow p-[1.15em] text-coal shadow-[0_1.8em_3.2em_-1.4em_rgb(118_29_63/0.5)] ring-1 ring-[#ffe1eb] transition-transform duration-300 hover:-translate-y-0.5">
         <div className="flex items-center gap-[0.6em]">
-          <Image src={logoLight} alt="" draggable={false} className="h-[1.85em] w-auto shrink-0" sizes="80px" />
+          <Image src={logo} alt="" draggable={false} className="h-[2.3em] w-auto shrink-0" sizes="80px" />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="text-[0.72em] text-[#8a6b78]">{copy.order}</p>
             <p className="truncate text-[0.9em] font-bold">

@@ -19,6 +19,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "db:seed": "node scripts/seed-dev.mjs",
+    "db:seed:showcase": "node scripts/seed-showcase.mjs",
     "admin:create": "node scripts/create-admin.mjs",
     "worker": "tsx --conditions=react-server src/worker/index.mts",
     "worker:dev": "tsx watch --conditions=react-server src/worker/index.mts",

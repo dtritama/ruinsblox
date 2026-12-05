@@ -26,6 +26,7 @@ npm run check        # typecheck + lint + build — run before saying a change i
 npm run db:up        # local Postgres in Docker on port 5434 (5433 = MOSHERBLOX)
 npm run db:generate  # after editing the schema → new SQL file in drizzle/
 npm run db:migrate   # apply migrations
+npm run db:seed:showcase  # LOCAL ONLY: sample completed orders + approved reviews (RB-DEMO…) for leaderboard/reviews/hero; "-- --remove" deletes them
 npm run worker       # background worker (expire unpaid orders, notifications)
 npm run deploy       # update the live site — see docs/deploy.md
 ```
@@ -97,6 +98,7 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
 - Font: **Poppins** everywhere (Devan, 2026-12-04), self-hosted in `src/app/fonts` (400–800).
   Store h1/h2 = Poppins semibold with tight tracking (`[data-store]`, `font-display`);
   `.text-highlight` = pink words with a soft pink marker underline.
+- **Home Robux section** (`sections/robux-section.tsx`, redesigned 2026-12-05 so it doesn't look like MOSHERBLOX): left = heading + plain numbered steps list (01/02/03) + limits + text link to /robux; right = a "receipt" calculator (big amount input, tick ruler slider, preset chips, perforated tear line, total + buy button). No bottom CTA banner. Heading highlight: "sesuka hati" / "as many as you like".
 - Layout: floating pill navbar, full-screen mobile menu with big links. **Hero** (Devan's reference,
   2026-12-04, second version): pink sky fading to white with big white cloud banks (left / right + low ones; `CloudBank`),
   two-line headline (`hero.lines.0`; `hero.lines.1` + pink `hero.highlight`), one line of text, small
@@ -107,18 +109,19 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
   name, "Kamu menerima" Robux box, the 3 steps; fixed colours, also in dark mode) on the rim of a big circle with a turning tick dial. It moves one card every
   3.2 s (paused on hover, while dragging, off screen and under reduced motion) and can be dragged /
   swiped left-right (vertical page scroll still works); size from the stage width (`wheelSize()`).
-  The tilt and carousel go against taste-skill rule 5 — Devan asked for them. Section headings = small label with a rule +
-  big heading, left-aligned. Footer (`layout/footer.tsx`): centred CTA ("( label )", headline,
+  The tilt and carousel go against taste-skill rule 5 — Devan asked for them. Section headings = big heading, left-aligned; the small labels above them
+  ("TOP UP ROBUX", footer "( … )") are hidden with `siteConfig.ui.showEyebrows = false` (Devan, 2026-12-04). Footer (`layout/footer.tsx`): centred CTA ("( label )", headline,
   dark pill) on a pink sky with drifting blurred clouds, then a dark rounded `bg-coal` panel: order
   lookup row (plain GET form → /check-order), dashed rule, link columns (Produk / Bantuan / Kontak /
   store), a pink glow rising from the bottom (`animate-glow`) and a giant "ruinsblox" wordmark. Inside
   the panel use `snow/…`, never `white/…` (white flips in dark mode). Pill buttons
   (`rounded-full`), hover lift 1px, press scale.
-- Logo: the client's own (2026-12-04), background removed: `components/ui/logo-assets/ruinsblox-light.png`
-  and `ruinsblox-dark.png` (black letters + grey shadow flipped to white, pink "R" lighter), swapped by
-  `dark:` in `components/ui/logo.tsx`. Source image is not in the repo; to redo the cut-out, unmultiply
-  white and keep solid shapes opaque. `LogoMark` (old pink tile) is still used for `markOnly`, and
-  `src/app/icon.png` / `apple-icon.png` still come from it.
+- Logo: the client's own (2026-12-04, second version): pink sticker-style "RUINS / BLOX" with a crown,
+  stars and a ring, `components/ui/logo-assets/ruinsblox.png` (one file for light and dark). Background
+  removed by flood-filling the white from the image edges (white inside letters / stars stays) with a
+  soft unmultiplied edge; the source image is not in the repo. Browser tab icon `src/app/icon.png`
+  (512, transparent) and `apple-icon.png` (180, light pink background) are made from the same logo.
+  `LogoMark` (old pink tile) is only used for `markOnly`.
 - taste-skill rules followed (except the hero wheel, by request): hero enters once, hover/press on every control, reduced
   motion respected. Mobile first, test at 390px and 1440px, light and dark, no horizontal scroll.
 
