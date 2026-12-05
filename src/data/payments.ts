@@ -47,19 +47,14 @@ export function getCheckoutPaymentMethod(id: string) {
 }
 
 /**
- * The store owner's static QRIS (GoPay merchant, registered as usaha mikro / UMI).
- * Decoded and checksum-verified on 2026-11-19. Buyers see the merchant name below in their app,
- * so the payment screen shows it too. Replace the image + these fields when the QRIS changes
- * (later: editable in the admin settings).
- */
-/**
- * The store's static QRIS. Empty until the owner uploads the client's QRIS in /admin/settings:
- * while `image` is empty, QRIS is not offered at checkout (transfer accounts still are).
+ * The store's own static QRIS poster ("RUINSBLOX STORE", from Devan 2026-12-05). Buyers see the
+ * merchant name below in their app, so the payment screen shows it too. The owner can replace it in
+ * /admin/settings (that overrides these defaults); with no image, QRIS is not offered at checkout.
  */
 export const manualQris: { image: string; width: number; height: number; merchantName: string; nmid: string } = {
-  image: "",
-  width: 0,
-  height: 0,
-  merchantName: "",
-  nmid: "",
+  image: "/payments/qris.jpg",
+  width: 874,
+  height: 1240,
+  merchantName: "RUINSBLOX STORE",
+  nmid: "ID1026503561510",
 };

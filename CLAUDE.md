@@ -13,9 +13,10 @@ design and layout. Order IDs start with `RB-`; storage keys `rb.*`; admin cookie
 - Phase 1 — frontend: new design done (pink/white, own layout). Prices/products still MOSHERBLOX's placeholders.
 - Phase 2 — backend + payment + admin: copied and working locally; one fresh migration `drizzle/0000_init.sql`.
 - **Still to set up with the client:** contacts (WhatsApp, Discord, WA group — empty = hidden),
-  QRIS (none until uploaded in /admin/settings — QRIS is hidden at checkout until then), bank /
-  e-wallet accounts (/admin/payments), Discord webhooks (`.env`), banners, final logo, domain, VPS
+  bank / e-wallet accounts (/admin/payments), Discord webhooks (`.env`), banners, domain, VPS
   (`DEPLOY_HOST`, `deploy/Caddyfile` domain).
+- **QRIS:** the store's own poster is the default (`public/payments/qris.jpg`, merchant "RUINSBLOX STORE",
+  NMID ID1026503561510, in `data/payments.ts` `manualQris`); /admin/settings can still replace it.
 - Decisions and client answers: `docs/decisions.md` (write every client answer down there).
 
 ## Commands
