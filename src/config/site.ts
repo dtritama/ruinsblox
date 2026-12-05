@@ -18,19 +18,19 @@ export const siteConfig = {
     showWhyStrip: false,
   },
   /**
-   * Default contacts — empty until the client sends them (the owner can also fill them in at
-   * /admin/content). An empty channel is hidden everywhere.
+   * Default support contacts from the client (the owner can change them at /admin/content).
+   * An empty channel is hidden everywhere.
    */
   contact: {
     discord: {
-      url: "",
+      url: "https://discord.gg/GxdappXmF",
     },
     whatsapp: {
       /** International format without "+" (used by wa.me), e.g. "6281234567890". */
-      number: "",
+      number: "6285196212018",
     },
     whatsappGroup: {
-      url: "",
+      url: "https://chat.whatsapp.com/BWkHO56qbr1BViQ5L7DUI5",
     },
   },
 } as const;
