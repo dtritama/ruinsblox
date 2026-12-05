@@ -1,5 +1,4 @@
 import { gamepassGames, type GamepassGame } from "@/data/gamepasses";
-import { products } from "@/data/products";
 import type { Locale } from "@/i18n/config";
 import type { Product, ProductCategory, ProductOption } from "@/types";
 import { normalize } from "@/lib/utils";
@@ -32,14 +31,20 @@ function gamepassGameToProduct(game: GamepassGame): Product {
 
 const gamepassProducts: readonly Product[] = gamepassGames.map(gamepassGameToProduct);
 
-/** Looks up regular products and gamepass products (slug `gamepass-<game>`). */
-export function getProductBySlug(slug: string) {
-  return products.find((product) => product.slug === slug) ?? gamepassProducts.find((product) => product.slug === slug);
+/**
+ * Looks up a shop product (from the admin-edited list `shop`; hidden ones are not for sale) or a
+ * gamepass product (slug `gamepass-<game>`).
+ */
+export function findCheckoutProduct(shop: readonly Product[], slug: string) {
+  return (
+    shop.find((product) => product.slug === slug && !product.hidden) ??
+    gamepassProducts.find((product) => product.slug === slug)
+  );
 }
 
-/** Everything that can be bought through the checkout dialog: shop products + gamepass games. */
-export function getAllCheckoutProducts(): readonly Product[] {
-  return [...products, ...gamepassProducts];
+/** Every product slug the stock switches know: shop products + gamepass games. */
+export function checkoutSlugs(shop: readonly Product[]) {
+  return [...shop.map((product) => product.slug), ...gamepassProducts.map((product) => product.slug)];
 }
 
 export const gamepassProductSlug = (gameSlug: string) => `${GAMEPASS_SLUG_PREFIX}${gameSlug}`;
@@ -62,10 +67,6 @@ export function filterGamepassGames(query: string) {
 
 export function getStartingPrice(product: Product) {
   return Math.min(...product.options.map((option) => option.price));
-}
-
-export function getShopProducts() {
-  return products;
 }
 
 export function filterProducts(
@@ -92,9 +93,9 @@ export interface FlashDeal {
   option: ProductOption & { originalPrice: number };
 }
 
-/** Flash deals are derived from the catalogue: any option with an `originalPrice`. */
-export function getFlashDeals(): FlashDeal[] {
-  return products.flatMap((product) =>
+/** Flash deals are derived from the shop products: any option with an `originalPrice`. */
+export function getFlashDeals(shop: readonly Product[]): FlashDeal[] {
+  return shop.flatMap((product) =>
     product.options
       .filter((option): option is FlashDeal["option"] => typeof option.originalPrice === "number")
       .map((option) => ({ product, option })),

@@ -25,7 +25,7 @@ export function AdminShell({
   children,
 }: {
   admin: AdminUser;
-  current: "dashboard" | "orders" | "reviews" | "content" | "payments" | "settings";
+  current: "dashboard" | "orders" | "reviews" | "content" | "products" | "payments" | "settings";
   children: ReactNode;
 }) {
   return (
@@ -51,6 +51,7 @@ export function AdminShell({
                 ["orders", "/admin", t.orders],
                 ["reviews", "/admin/reviews", t.reviews],
                 ["content", "/admin/content", t.content],
+                ["products", "/admin/products", t.products],
                 ["payments", "/admin/payments", t.payments],
                 ["settings", "/admin/settings", t.settings],
               ] as const

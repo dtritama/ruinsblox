@@ -22,7 +22,8 @@ import { getFreshSettings } from "@/server/settings";
 import { notifyTeam } from "@/server/jobs/queue";
 import { after } from "next/server";
 import { isProductSoldOut, isRobuxMethodSoldOut, type SiteSettings } from "@/lib/settings";
-import { getProductBySlug } from "@/lib/catalog";
+import { getCheckoutProduct } from "@/server/catalog";
+import type { Product } from "@/types";
 import { lookupRobloxUser } from "@/server/roblox/users";
 import { hasReview } from "@/server/reviews";
 
@@ -39,6 +40,7 @@ async function create(
   quote: QuoteResult,
   settings: SiteSettings,
   acceptedPreorder: boolean,
+  product?: Product,
 ): Promise<CreateOrderResult> {
   // Closed by the owner: only as a pre-order the buyer agreed to (a page opened before shows the
   // disclaimer after this error). Open again meanwhile = a normal order, whatever the page showed.
@@ -58,8 +60,7 @@ async function create(
   if (!(await rateLimit("createOrder"))) return { ok: false, error: "rateLimited" };
 
   // The Roblox account the order is for: looked up here, whatever the browser showed.
-  const deliversToUsername =
-    kind === "robux" || (productSlug !== null && getProductBySlug(productSlug)?.delivery !== "voucher");
+  const deliversToUsername = kind === "robux" || (productSlug !== null && product?.delivery !== "voucher");
   let roblox: Pick<typeof quote.quote, "account" | "robloxUserId" | "robloxDisplayName"> = {
     account: quote.quote.account,
   };
@@ -215,7 +216,12 @@ export async function createRobuxGroupOrderAction(input: RobuxGroupOrderInput): 
 
 export async function createProductOrderAction(input: ProductOrderInput): Promise<CreateOrderResult> {
   const raw = (input ?? {}) as Partial<Record<keyof ProductOrderInput, unknown>>;
-  const [settings, payment] = await Promise.all([getFreshSettings(), paymentChoice(raw.paymentId)]);
+  // The product as it is for sale now (the admin may have changed prices or hidden it since).
+  const [settings, payment, product] = await Promise.all([
+    getFreshSettings(),
+    paymentChoice(raw.paymentId),
+    getCheckoutProduct(str(raw.productSlug, 100)),
+  ]);
   if (payment === "unavailable") return { ok: false, error: "unavailable" };
   return create(
     quoteProductOrder(
@@ -229,9 +235,11 @@ export async function createProductOrderAction(input: ProductOrderInput): Promis
         acceptedPreorder: raw.acceptedPreorder === true,
       },
       payment,
+      product,
     ),
     settings,
     raw.acceptedPreorder === true,
+    product,
   );
 }
 

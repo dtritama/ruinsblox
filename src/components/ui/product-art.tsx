@@ -25,18 +25,38 @@ export function ProductIcon({ name, ...props }: { name: ProductIconName } & Luci
   return <Icon aria-hidden="true" {...props} />;
 }
 
-/** Soft gradient cover art generated from the product's accent colours — no external images needed. */
+/**
+ * Soft gradient cover art generated from the product's accent colours — no external images needed.
+ * With `image` (an own cover uploaded in /admin/products) the picture fills the frame instead.
+ */
 export function ProductArt({
   icon,
   accent,
+  image,
   className,
   iconClassName,
 }: {
   icon: ProductIconName;
   accent: readonly [string, string];
+  image?: string;
   className?: string;
   iconClassName?: string;
 }) {
+  if (image) {
+    return (
+      <div className={cn("relative isolate overflow-hidden bg-brand-50", className)}>
+        {/* Own upload from the admin, served by this site (decoration: the name is shown next to it). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      </div>
+    );
+  }
   return (
     <div
       className={cn("relative isolate overflow-hidden", className)}

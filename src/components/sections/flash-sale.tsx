@@ -14,15 +14,13 @@ import { formatIDR } from "@/i18n/format";
 import { useI18n } from "@/i18n/i18n-provider";
 import { discountPercent } from "@/lib/utils";
 
-const deals = getFlashDeals();
-
 export function FlashSale() {
   const { openTopUp } = useTopUp();
   const { locale, dict } = useI18n();
   const t = dict.deals;
   // Sold-out products (admin settings) are left out of the deals.
-  const { soldOut } = useStoreSettings();
-  const available = deals.filter(({ product }) => !soldOut.products.includes(product.slug));
+  const { soldOut, products } = useStoreSettings();
+  const available = getFlashDeals(products).filter(({ product }) => !soldOut.products.includes(product.slug));
   if (available.length === 0) return null;
 
   return (
@@ -69,6 +67,7 @@ export function FlashSale() {
                 <ProductArt
                   icon={product.icon}
                   accent={product.accent}
+                  image={product.image}
                   className="grid size-16 shrink-0 place-items-center rounded-2xl"
                   iconClassName="relative size-8 text-snow transition-transform duration-300 group-hover:scale-110"
                 />

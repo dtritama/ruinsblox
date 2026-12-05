@@ -14,7 +14,6 @@ import {
   StockForm,
   type StockItem,
 } from "@/components/admin/settings-forms";
-import { products } from "@/data/products";
 import { robuxConfig } from "@/data/robux";
 import { gamepassGames } from "@/data/gamepasses";
 import { gamepassProductSlug } from "@/lib/catalog";
@@ -22,7 +21,9 @@ import { formatAdminDate } from "@/components/admin/status-badge";
 import { interpolate } from "@/i18n/format";
 import type { SiteSettings } from "@/lib/settings";
 import { requireAdmin } from "@/server/auth/admin";
+import { getFreshShopCatalog } from "@/server/catalog";
 import { getFreshSettings, getSettingsMeta, type SettingMeta } from "@/server/settings";
+import type { Product } from "@/types";
 
 export const metadata: Metadata = { title: adminCopy.settings.title };
 
@@ -31,7 +32,7 @@ const t = adminCopy.settings;
 const robuxMethodNames = { "send-username": "Via Send Username", gamepass: "Via Gamepass" } as const;
 
 /** Everything that can be switched off, in the order buyers see it. */
-const stockItems: StockItem[] = [
+const stockItemsFor = (products: readonly Product[]): StockItem[] => [
   ...robuxConfig.methods.map((method) => ({
     id: method.id,
     name: `Robux ${robuxMethodNames[method.id]}`,
@@ -51,7 +52,8 @@ export default function AdminSettingsPage() {
 
 async function Settings() {
   const admin = await requireAdmin();
-  const [settings, meta] = await Promise.all([getFreshSettings(), getSettingsMeta()]);
+  const [settings, meta, products] = await Promise.all([getFreshSettings(), getSettingsMeta(), getFreshShopCatalog()]);
+  const stockItems = stockItemsFor(products);
   const isOwner = admin.role === "owner";
 
   return (

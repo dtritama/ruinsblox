@@ -79,7 +79,7 @@ export const QRIS_FILE = RANDOM_FILE;
 
 /** Saves an image under a random, never-reused name in `folder`. Returns the file name. */
 async function saveRandomImage(
-  folder: "qris" | "banners" | "delivery" | "payment-logos",
+  folder: "qris" | "banners" | "delivery" | "payment-logos" | "products",
   file: File,
 ): Promise<{ ok: true; file: string } | { ok: false; error: ProofError }> {
   if (file.size === 0 || file.size > orderConfig.proofMaxBytes) return { ok: false, error: "tooBig" };
@@ -116,6 +116,17 @@ export async function readBannerImage(file: string) {
 
 export async function deleteBannerImage(file: string) {
   if (RANDOM_FILE.test(file)) await deleteProof(`banners/${file}`);
+}
+
+/** Shop product cover (/admin/products). Returns the file name inside products/. */
+export const saveProductImage = (file: File) => saveRandomImage("products", file);
+
+export async function readProductImage(file: string) {
+  return RANDOM_FILE.test(file) ? readProof(`products/${file}`) : null;
+}
+
+export async function deleteProductImage(file: string) {
+  if (RANDOM_FILE.test(file)) await deleteProof(`products/${file}`);
 }
 
 /** "Bukti pengiriman" (admin, order page). Returns the file name inside delivery/. */

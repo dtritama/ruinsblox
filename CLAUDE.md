@@ -52,7 +52,7 @@ src/
   app/admin/         admin panel (own layout, noindex, Indonesian only, copy in copy.ts)
   components/        layout/ sections/ checkout/ orders/ admin/ ui/
   config/site.ts     name, nav, contacts
-  data/              ALL content: products, prices, banners, payment methods
+  data/              starter content: products (owner edits them in /admin/products), prices, banners, payment methods
   i18n/              dictionaries (id = source of truth, en typed against it)
   lib/               pure logic: validation, pricing, order helpers (shared by browser and server)
   server/db/         Drizzle schema + getDb() (server-only)
@@ -68,6 +68,17 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
 - **Content = data files.** Prices, products and banners live in `src/data/*`, never hard-coded in
   components. Owner-editable settings override them from the database (cached, with a tag that
   admin saves refresh).
+- **Shop products are edited in /admin/products** (owner; staff view). The whole list is one JSON
+  value in `settings` (key `catalog.products`); nothing stored = the starter list in
+  `src/data/products.ts`. Rules/validation `lib/shop-products.ts`, reads `server/catalog.ts`
+  (`getShopCatalog()` cached, tag `catalog`; `getFreshShopCatalog()` / `getCheckoutProduct()` for
+  orders), actions `server/admin/product-actions.ts` (advisory lock, refresh tags `catalog` +
+  `settings`), UI `components/admin/product-editor.tsx`. Pages get the products through
+  `useStoreSettings().products` (hidden ones left out by the `[lang]` layout); `lib/catalog.ts`
+  helpers take that list. Slugs never change after creation (orders and stock refer to them);
+  option ids are kept on edit, new rows get `<slug>-<random>`. A "harga coret" puts an option in
+  Flash Deal. Own covers: `UPLOAD_DIR/products`, served by `app/products/[file]`, deleted when
+  replaced or the product is deleted. Gamepass games are still in `src/data/gamepasses.ts`.
 - **The server prices everything.** The browser sends only choices (product, option, amount,
   payment id), never a price. The server validates again with the same pure functions and
   returns error codes, not database rows.

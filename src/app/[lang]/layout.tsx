@@ -19,6 +19,7 @@ import { localeAlternates } from "@/i18n/metadata";
 import { I18nProvider } from "@/i18n/i18n-provider";
 import { getPaymentOptions } from "@/server/payment-methods";
 import { getSiteSettings } from "@/server/settings";
+import { getShopCatalog } from "@/server/catalog";
 import { getNavItems } from "@/server/nav";
 import { getSiteContent } from "@/server/site-content";
 import { getPublicStats } from "@/server/stats";
@@ -73,6 +74,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     dict,
     navItems,
     paymentOptions,
+    catalog,
   ] = await Promise.all([
     getSiteSettings(),
     getPublicStats(),
@@ -80,7 +82,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     getContentDictionary(lang),
     getNavItems(),
     getPaymentOptions(),
+    getShopCatalog(),
   ]);
+  const products = catalog.filter((product) => !product.hidden);
 
   return (
     // suppressHydrationWarning: THEME_SCRIPT sets data-theme on <html> before React loads.
@@ -111,6 +115,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
                 stats,
                 contact,
                 paymentOptions,
+                products,
               }}
             >
               <TopUpProvider>

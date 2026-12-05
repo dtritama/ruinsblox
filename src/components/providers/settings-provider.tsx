@@ -6,6 +6,7 @@ import { defaultSettings, type SiteSettings } from "@/lib/settings";
 import type { PaymentOption } from "@/lib/payment-methods";
 import { defaultContact, type ContactContent } from "@/lib/site-content";
 import type { PublicStats } from "@/server/stats";
+import type { Product } from "@/types";
 
 /** The admin-editable values the shop's client components need (prices, QRIS). */
 export type StoreSettings = Pick<
@@ -16,6 +17,8 @@ export type StoreSettings = Pick<
   contact: ContactContent;
   /** Transfer accounts offered next to the QRIS (names and logos only). */
   paymentOptions: PaymentOption[];
+  /** Shop products for sale (/admin/products; hidden ones are left out by the layout). */
+  products: Product[];
 };
 
 const SettingsContext = createContext<StoreSettings>({
@@ -28,6 +31,7 @@ const SettingsContext = createContext<StoreSettings>({
   stats: { sendUsernameCompleted: null, robuxSold: null },
   contact: defaultContact,
   paymentOptions: [],
+  products: [],
 });
 
 export function SettingsProvider({ value, children }: { value: StoreSettings; children: ReactNode }) {

@@ -46,6 +46,7 @@ export const ProductCard = memo(function ProductCard({
       <ProductArt
         icon={product.icon}
         accent={product.accent}
+        image={product.image}
         className={cn(
           "grid aspect-[16/10] w-full place-items-center lg:aspect-[2/1]",
           isSoldOut && "grayscale dark:brightness-50",

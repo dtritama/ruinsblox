@@ -1,11 +1,11 @@
 import "server-only";
 import { and, count, desc, eq, inArray, like, max, sql, sum, type SQL } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
-import { products } from "@/data/products";
 import { GAMEPASS_SLUG_PREFIX } from "@/lib/catalog";
 import type { Leaderboard, LeaderboardEntry } from "@/lib/leaderboard";
 import { maskUsername } from "@/lib/mask";
 import { getDb, schema } from "@/server/db";
+import { getShopCatalog } from "@/server/catalog";
 import { getAvatarUrls } from "@/server/roblox/users";
 import { STATS_TAG } from "@/server/stats";
 
@@ -18,7 +18,6 @@ export { LEADERBOARD_CATEGORIES } from "@/lib/leaderboard";
 
 const { orders } = schema;
 const LIMIT = 10;
-const ITEM_SLUGS = products.filter((product) => product.category === "items").map((product) => product.slug);
 
 async function top(filter: SQL, metric: "robux" | "orders") {
   const buyer = sql<string>`lower(${orders.account})`;
@@ -46,11 +45,15 @@ export async function getLeaderboard(): Promise<Leaderboard> {
   cacheLife("minutes");
   const empty: Leaderboard = { robux: [], gamepass: [], items: [] };
   try {
+    // Game items as the owner has them now (/admin/products), hidden ones included.
+    const itemSlugs = (await getShopCatalog())
+      .filter((product) => product.category === "items")
+      .map((product) => product.slug);
     const [robux, gamepass, items] = await Promise.all([
       top(eq(orders.kind, "robux"), "robux"),
       top(and(eq(orders.kind, "product"), like(orders.productSlug, `${GAMEPASS_SLUG_PREFIX}%`))!, "orders"),
-      ITEM_SLUGS.length > 0
-        ? top(and(eq(orders.kind, "product"), inArray(orders.productSlug, ITEM_SLUGS))!, "orders")
+      itemSlugs.length > 0
+        ? top(and(eq(orders.kind, "product"), inArray(orders.productSlug, itemSlugs))!, "orders")
         : Promise.resolve([]),
     ]);
     const ids = [...robux, ...gamepass, ...items].flatMap((row) => (row.robloxUserId ? [row.robloxUserId] : []));

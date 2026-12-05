@@ -12,7 +12,8 @@ import {
   type SiteSettings,
 } from "@/lib/settings";
 import type { RobuxMethodId } from "@/data/robux";
-import { getAllCheckoutProducts } from "@/lib/catalog";
+import { checkoutSlugs } from "@/lib/catalog";
+import { getFreshShopCatalog } from "@/server/catalog";
 import { requireAdmin, type AdminUser } from "@/server/auth/admin";
 import { saveQrisImage } from "@/server/payments/proof-storage";
 import { getFreshSettings, resetSetting, saveSetting, SETTINGS_TAG } from "@/server/settings";
@@ -144,7 +145,7 @@ export async function saveSoldOutAction(_prev: SettingsState, formData: FormData
         robuxMethods: formData.getAll("robuxMethods").slice(0, 10),
         products: formData.getAll("products").slice(0, 200),
       },
-      getAllCheckoutProducts().map((product) => product.slug),
+      checkoutSlugs(await getFreshShopCatalog()),
     );
     await saveSetting("soldOut", soldOut, admin.id);
     return { ok: true };

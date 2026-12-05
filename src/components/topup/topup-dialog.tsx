@@ -156,6 +156,7 @@ export function TopUpDialog({ product, initialOptionId, onClose }: TopUpDialogPr
           <ProductArt
             icon={product.icon}
             accent={product.accent}
+            image={product.image}
             className="grid size-14 shrink-0 place-items-center rounded-2xl"
             iconClassName="relative size-7 text-snow"
           />

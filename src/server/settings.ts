@@ -2,7 +2,9 @@ import "server-only";
 import { eq, inArray } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb, schema } from "@/server/db";
-import { getAllCheckoutProducts } from "@/lib/catalog";
+import { checkoutSlugs } from "@/lib/catalog";
+import { CATALOG_KEY, parseStoredCatalog } from "@/lib/shop-products";
+import { products as starterProducts } from "@/data/products";
 import { defaultSettings, mergeSettings, SETTING_KEYS, type SiteSettings } from "@/lib/settings";
 
 /**
@@ -23,13 +25,13 @@ async function readFromDb(): Promise<SiteSettings> {
   const rows = await getDb()
     .select({ key: schema.settings.key, value: schema.settings.value })
     .from(schema.settings)
-    .where(inArray(schema.settings.key, Object.values(SETTING_KEYS)));
+    .where(inArray(schema.settings.key, [...Object.values(SETTING_KEYS), CATALOG_KEY]));
   const stored: Partial<Record<keyof SiteSettings, unknown>> = {};
   for (const row of rows) if (keyOf[row.key]) stored[keyOf[row.key]] = row.value;
-  return mergeSettings(
-    stored,
-    getAllCheckoutProducts().map((product) => product.slug),
-  );
+  // The shop products the stock switches may name (the admin-edited list, else the starter one).
+  const catalogRow = rows.find((row) => row.key === CATALOG_KEY);
+  const shop = (catalogRow ? parseStoredCatalog(catalogRow.value) : null) ?? starterProducts;
+  return mergeSettings(stored, checkoutSlugs(shop));
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {

@@ -5,11 +5,11 @@ import type { LocalizedText } from "@/i18n/config";
 import { en } from "@/i18n/dictionaries/en";
 import { id } from "@/i18n/dictionaries/id";
 import { formatNumber } from "@/i18n/format";
-import { getProductBySlug } from "@/lib/catalog";
 import type { ProductOrderInput, RobuxOrderInput } from "@/lib/orders/types";
 import { calculateRobuxPrice, type RobuxRates } from "@/lib/robux-pricing";
 import type { PayTo } from "@/lib/payment-methods";
 import type { CheckoutPayment } from "@/server/payment-methods";
+import type { Product } from "@/types";
 import { normalizeWhatsapp, validateOrder, validateRobuxOrder, type OrderErrorCode } from "@/lib/validation";
 
 /**
@@ -82,8 +82,12 @@ export function quoteRobuxOrder(
   };
 }
 
-export function quoteProductOrder(input: ProductOrderInput, payment: CheckoutPayment | null): QuoteResult {
-  const product = getProductBySlug(input.productSlug);
+/** `product`: the product as it is for sale now (getCheckoutProduct; undefined = gone or hidden). */
+export function quoteProductOrder(
+  input: ProductOrderInput,
+  payment: CheckoutPayment | null,
+  product: Product | undefined,
+): QuoteResult {
   if (!product) return { ok: false, fields: { option: "pickOption" } };
   const optionIds = product.options.map((option) => option.id);
   const fields: Partial<Record<string, OrderErrorCode>> = validateOrder(product.delivery, optionIds, input);

@@ -40,6 +40,10 @@ export interface Product {
   tag?: ProductTag;
   delivery: DeliveryType;
   options: readonly ProductOption[];
+  /** Own cover picture uploaded in /admin/products (`/products/<file>`); none = the generated art. */
+  image?: string;
+  /** Hidden by the owner (/admin/products): not in the shop and can't be ordered. */
+  hidden?: boolean;
 }
 
 export type PaymentGroup = "QRIS" | "E-Wallet" | "Bank" | "Virtual Account" | "Retail";

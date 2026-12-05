@@ -4,7 +4,8 @@ import { AnimatePresence } from "motion/react";
 import dynamic from "next/dynamic";
 import { createContext, use, useCallback, useMemo, useState, type ReactNode } from "react";
 
-import { getProductBySlug } from "@/lib/catalog";
+import { useStoreSettings } from "@/components/providers/settings-provider";
+import { findCheckoutProduct } from "@/lib/catalog";
 import type { Product } from "@/types";
 
 // The checkout dialog is only needed after a click, so it's split into its own chunk.
@@ -24,11 +25,15 @@ interface ActiveOrder {
 
 export function TopUpProvider({ children }: { children: ReactNode }) {
   const [active, setActive] = useState<ActiveOrder | null>(null);
+  const { products } = useStoreSettings();
 
-  const openTopUp = useCallback((slug: string, optionId?: string) => {
-    const product = getProductBySlug(slug);
-    if (product) setActive({ product, optionId });
-  }, []);
+  const openTopUp = useCallback(
+    (slug: string, optionId?: string) => {
+      const product = findCheckoutProduct(products, slug);
+      if (product) setActive({ product, optionId });
+    },
+    [products],
+  );
 
   const close = useCallback(() => setActive(null), []);
   const value = useMemo(() => ({ openTopUp }), [openTopUp]);
