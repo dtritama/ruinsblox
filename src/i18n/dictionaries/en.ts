@@ -164,6 +164,7 @@ export const en: Dictionary = {
     amountLabel: "Robux amount",
     overStock: "Only {amount} Robux left in stock.",
     amountHint: "Min {min} · Max {max} Robux",
+    amountCustom: "You can type your own Robux amount, or pick one below.",
     extra: {
       add: "Add another Roblox account",
       addHint: "Buy for several accounts at once and pay only once. Max {max} accounts.",

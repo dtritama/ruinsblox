@@ -10,6 +10,7 @@ import {
   Info,
   KeyRound,
   Minus,
+  PencilLine,
   Plus,
   Send,
   ShieldCheck,
@@ -493,6 +494,10 @@ export function RobuxPanel({ className }: { className?: string }) {
                     error={overStock ? interpolate(t.overStock, { amount: n(robuxStock) }) : errorText(errors.amount)}
                     aside={robuxStock !== null ? interpolate(t.stock, { amount: n(robuxStock) }) : undefined}
                   >
+                    <p className="-mt-1 mb-3 flex items-start gap-1.5 text-sm text-ink-500">
+                      <PencilLine className="mt-0.5 size-4 shrink-0 text-brand-500" aria-hidden="true" />
+                      {t.amountCustom}
+                    </p>
                     <div className="flex items-center gap-3">
                       <AmountButton
                         label={interpolate(t.decrease, { step: n(step) })}

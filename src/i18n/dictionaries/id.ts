@@ -167,6 +167,7 @@ export const id = {
     allSoldOut: "Robux sedang habis untuk semua metode. Cek lagi nanti, atau chat CS kami.",
     amountLabel: "Jumlah Robux",
     amountHint: "Min {min} · Maks {max} Robux",
+    amountCustom: "Kamu bisa ketik jumlah Robux sendiri, atau pilih cepat di bawah.",
     extra: {
       add: "Tambah akun Roblox lain",
       addHint: "Beli untuk beberapa akun sekaligus, cukup bayar sekali. Maks. {max} akun.",
