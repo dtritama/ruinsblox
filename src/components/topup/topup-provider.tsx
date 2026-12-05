@@ -2,9 +2,12 @@
 
 import { AnimatePresence } from "motion/react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { createContext, use, useCallback, useMemo, useState, type ReactNode } from "react";
 
 import { useStoreSettings } from "@/components/providers/settings-provider";
+import { localeHref } from "@/i18n/config";
+import { useI18n } from "@/i18n/i18n-provider";
 import { findCheckoutProduct } from "@/lib/catalog";
 import type { Product } from "@/types";
 
@@ -26,13 +29,22 @@ interface ActiveOrder {
 export function TopUpProvider({ children }: { children: ReactNode }) {
   const [active, setActive] = useState<ActiveOrder | null>(null);
   const { products } = useStoreSettings();
+  const { locale } = useI18n();
+  const router = useRouter();
 
   const openTopUp = useCallback(
     (slug: string, optionId?: string) => {
       const product = findCheckoutProduct(products, slug);
-      if (product) setActive({ product, optionId });
+      if (!product) return;
+      // Roblox Plus has its own page (/roblox-plus) with the checkout on it.
+      if (product.category === "premium" && products.find((item) => item.category === "premium") === product) {
+        const query = optionId ? `?option=${encodeURIComponent(optionId)}` : "";
+        router.push(`${localeHref(locale, "/roblox-plus")}${query}`);
+        return;
+      }
+      setActive({ product, optionId });
     },
-    [products],
+    [products, locale, router],
   );
 
   const close = useCallback(() => setActive(null), []);

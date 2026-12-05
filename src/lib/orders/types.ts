@@ -95,6 +95,8 @@ export interface ProductOrderInput {
   acceptedPreorder: boolean;
   /** Roblox password, only for "Via Login" products (stored encrypted, deleted when the order ends). */
   password?: string;
+  /** Roblox backup codes for "Via Login" products (stored encrypted with the password). */
+  backupCodes?: string[];
 }
 
 /** Up to this many Roblox accounts in one Robux checkout (Send Username only). */

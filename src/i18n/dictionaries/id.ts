@@ -60,6 +60,7 @@ export const id = {
     buyRobux: "Beli Robux",
     items: {
       robux: "Robux",
+      robloxPlus: "Roblox Plus",
       gamepass: "Gamepass",
       shop: "Toko",
       deals: "Promo",
@@ -137,6 +138,19 @@ export const id = {
       description: "Ketik jumlah Robux sendiri, pilih metode, dan checkout di halaman Robux.",
       button: "Buka halaman Robux",
     },
+  },
+  robloxPlus: {
+    metaTitle: "Beli Roblox Plus",
+    metaDescription:
+      "Langganan Roblox Plus murah, bayar pakai QRIS atau transfer. Pilih paket dan checkout langsung di satu halaman.",
+    eyebrow: "Roblox Plus",
+    titleStart: "Beli Roblox Plus,",
+    titleHighlight: "aktif di akunmu",
+    description:
+      "Pilih paket, isi data akun Roblox kamu, lalu bayar. Admin kami yang aktifkan Roblox Plus-nya untukmu.",
+    newOrder: "Buat pesanan baru",
+    unavailable: "Roblox Plus lagi belum tersedia. Cek lagi nanti, atau lihat produk lain di toko kami.",
+    toShop: "Lihat toko",
   },
   robux: {
     metaTitle: "Beli Robux",
@@ -382,7 +396,20 @@ export const id = {
       placeholder: "Password akun Roblox kamu",
       show: "Tampilkan password",
       hide: "Sembunyikan password",
-      note: "Password disimpan terenkripsi, cuma bisa dilihat admin, dan otomatis dihapus begitu pesanan selesai. Kalau 2-Step Verification aktif, admin akan minta kodenya lewat WhatsApp. Setelah pesanan selesai, ganti password kamu ya.",
+      note: "Password dan kode backup disimpan terenkripsi, cuma bisa dilihat admin, dan otomatis dihapus begitu pesanan selesai. Setelah pesanan selesai, ganti password kamu ya.",
+    },
+    backupCodes: {
+      title: "Masukkan kode backup ({count} buah)",
+      where:
+        "Ada di Roblox: Settings → Security → Backup Codes. Admin pakai kodenya buat login kalau 2-Step Verification aktif.",
+      label: "Kode backup {n}",
+      or: "Atau isi otomatis dari foto (opsional)",
+      upload: "Upload screenshot kode backup",
+      reading: "Membaca kode dari foto…",
+      found: "{count} kode terisi dari foto. Cek lagi ya sebelum lanjut.",
+      none: "Belum ada kode yang terbaca dari foto ini. Ketik manual ya.",
+      failed: "Foto ini belum bisa dibaca. Ketik kodenya manual ya.",
+      private: "Foto cuma dibaca di HP kamu, tidak dikirim ke mana pun.",
     },
     username: {
       label: "Username Roblox",
@@ -439,6 +466,7 @@ export const id = {
       duplicateAccount: "Username ini sudah ada di pesanan ini. Pakai akun lain.",
       robloxNotFound: "Username ini tidak ada di Roblox. Cek lagi ejaannya.",
       passwordRequired: "Masukkan password akun Roblox kamu.",
+      backupCodes: "Isi kelima kode backup-nya (huruf/angka saja), atau upload screenshot-nya.",
     },
     robloxCheck: {
       checking: "Mengecek akun Roblox…",

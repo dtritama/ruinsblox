@@ -10,7 +10,8 @@ const isDev = process.env.NODE_ENV !== "production";
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // 'wasm-unsafe-eval': the backup-code screenshot reader (tesseract.js, self-hosted in /ocr) runs WebAssembly.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   // Roblox avatar headshots (buyer's account preview, leaderboard, reviews).
   "img-src 'self' data: blob: https://tr.rbxcdn.com",

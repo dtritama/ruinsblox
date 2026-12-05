@@ -7,3 +7,6 @@ drizzle/
 
 # worker bundle
 dist/
+
+# screenshot reader copied from node_modules
+public/ocr/

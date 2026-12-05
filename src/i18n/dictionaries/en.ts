@@ -57,6 +57,7 @@ export const en: Dictionary = {
     buyRobux: "Buy Robux",
     items: {
       robux: "Robux",
+      robloxPlus: "Roblox Plus",
       gamepass: "Gamepass",
       shop: "Shop",
       deals: "Deals",
@@ -134,6 +135,17 @@ export const en: Dictionary = {
       description: "Type any Robux amount, pick a method and check out on the Robux page.",
       button: "Open the Robux page",
     },
+  },
+  robloxPlus: {
+    metaTitle: "Buy Roblox Plus",
+    metaDescription: "Affordable Roblox Plus, paid with QRIS or bank transfer. Pick a plan and check out on one page.",
+    eyebrow: "Roblox Plus",
+    titleStart: "Buy Roblox Plus,",
+    titleHighlight: "active on your account",
+    description: "Pick a plan, fill in your Roblox account details and pay. Our admin activates Roblox Plus for you.",
+    newOrder: "Place another order",
+    unavailable: "Roblox Plus isn't available right now. Check back later, or browse the rest of our shop.",
+    toShop: "Go to the shop",
   },
   robux: {
     metaTitle: "Buy Robux",
@@ -378,7 +390,20 @@ export const en: Dictionary = {
       placeholder: "Your Roblox account password",
       show: "Show password",
       hide: "Hide password",
-      note: "Your password is stored encrypted, only admins can see it, and it's deleted as soon as the order ends. If 2-Step Verification is on, the admin will ask for the code on WhatsApp. Change your password after the order is done.",
+      note: "Your password and backup codes are stored encrypted, only admins can see them, and they're deleted as soon as the order ends. Change your password after the order is done.",
+    },
+    backupCodes: {
+      title: "Enter your backup codes ({count})",
+      where:
+        "Find them in Roblox: Settings → Security → Backup Codes. The admin uses them to log in if 2-Step Verification is on.",
+      label: "Backup code {n}",
+      or: "Or fill them in from a photo (optional)",
+      upload: "Upload a backup code screenshot",
+      reading: "Reading codes from the photo…",
+      found: "{count} codes filled in from the photo. Please double-check them.",
+      none: "No codes could be read from this photo. Please type them in.",
+      failed: "This photo couldn't be read. Please type the codes in.",
+      private: "The photo is only read on your device and never sent anywhere.",
     },
     username: {
       label: "Roblox username",
@@ -435,6 +460,7 @@ export const en: Dictionary = {
       duplicateAccount: "This username is already in this order. Use another account.",
       robloxNotFound: "This username doesn't exist on Roblox. Check the spelling.",
       passwordRequired: "Enter your Roblox account password.",
+      backupCodes: "Fill in all five backup codes (letters/numbers only), or upload a screenshot.",
     },
     robloxCheck: {
       checking: "Checking the Roblox account…",

@@ -54,3 +54,6 @@ next-env.d.ts
 
 # server backups copied with scp (docs/deploy.md)
 /backups/
+
+# Screenshot reader files, copied from node_modules by scripts/copy-ocr.mjs
+/public/ocr

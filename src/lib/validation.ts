@@ -42,7 +42,9 @@ export type OrderErrorCode =
   /** The server found no Roblox account with that username. */
   | "robloxNotFound"
   /** "Via Login" product without the Roblox password. */
-  | "passwordRequired";
+  | "passwordRequired"
+  /** "Via Login" product without all its backup codes (or one that can't be a code). */
+  | "backupCodes";
 
 export type AccountFieldType = "username" | "email";
 
@@ -103,7 +105,7 @@ function validateAccount(type: AccountFieldType, account: string): OrderErrorCod
 
 /* ---------- Product checkout (shop items, premium, gift cards, gamepasses) ---------- */
 
-export type OrderField = "account" | "whatsapp" | "option" | "payment" | "confirmAccount" | "password";
+export type OrderField = "account" | "whatsapp" | "option" | "payment" | "confirmAccount" | "password" | "backupCodes";
 export type OrderErrors = Partial<Record<OrderField, OrderErrorCode>>;
 
 export interface OrderDraft {
@@ -115,6 +117,22 @@ export interface OrderDraft {
   confirmedAccount: boolean;
   /** Roblox password, only for "Via Login" products. */
   password?: string;
+  /** Roblox 2-Step Verification backup codes, only for "Via Login" products (BACKUP_CODE_COUNT). */
+  backupCodes?: string[];
+}
+
+/** How many Roblox backup codes a "Via Login" order asks for. */
+export const BACKUP_CODE_COUNT = 5;
+const BACKUP_CODE = /^[A-Za-z0-9]{4,20}$/;
+
+/** "123 456" / "abcd-efgh" → "123456" / "abcdefgh" (what Roblox accepts); while typing too. */
+export const cleanBackupCode = (value: string) => value.replace(/[^A-Za-z0-9]/g, "").slice(0, 20);
+
+/** Exactly BACKUP_CODE_COUNT codes that each look like a code; null otherwise. */
+export function parseBackupCodes(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.length !== BACKUP_CODE_COUNT) return null;
+  const codes = value.map((code) => (typeof code === "string" ? cleanBackupCode(code) : ""));
+  return codes.every((code) => BACKUP_CODE.test(code)) ? codes : null;
 }
 
 /** A usable "Via Login" password: not empty, not longer than the limit (kept exactly as typed). */
@@ -128,6 +146,7 @@ export function validateOrder(delivery: DeliveryType, optionIds: readonly string
   if (account) errors.account = account;
   else if (type === "username" && !draft.confirmedAccount) errors.confirmAccount = "confirmAccount";
   if (delivery === "login" && !isLoginPassword(draft.password)) errors.password = "passwordRequired";
+  if (delivery === "login" && !parseBackupCodes(draft.backupCodes)) errors.backupCodes = "backupCodes";
   if (!normalizeWhatsapp(draft.whatsapp)) errors.whatsapp = "invalidWhatsapp";
   if (!optionIds.includes(draft.optionId)) errors.option = "pickOption";
   if (!draft.paymentId) errors.payment = "pickPayment";

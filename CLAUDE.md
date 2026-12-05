@@ -68,12 +68,21 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
 - **Content = data files.** Prices, products and banners live in `src/data/*`, never hard-coded in
   components. Owner-editable settings override them from the database (cached, with a tag that
   admin saves refresh).
+- **Roblox Plus page** (`/roblox-plus`, nav "Roblox Plus"): the first shop product in category `premium` (edited in
+  /admin/products) with its checkout on the page (`components/roblox-plus/roblox-plus-panel.tsx`), like the Robux
+  panel; `?option=<id>` pre-selects a package. Shop cards / flash deals of that product go there instead of the
+  dialog (`topup-provider.tsx`). The checkout form itself is `components/topup/product-checkout.tsx`, shared with
+  `TopUpDialog` (`layout="dialog" | "page"`).
 - **Via Login products** (`delivery: "login"`, "Cara kirim" in the product editor): the buyer gives their Roblox
   username + password at checkout. The password is the only Roblox login the store ever keeps: encrypted
   (AES-256-GCM, `server/orders/login-vault.ts`, key `LOGIN_ENCRYPTION_KEY` = 32 bytes base64; missing key → Via
   Login orders are refused) in its own table `order_logins`, never in Check Order, Discord, CSV or the page HTML.
   Admins open it with "Lihat password" on the order page (`components/admin/login-reveal.tsx` →
   `server/admin/login-actions.ts`). `transitionOrder()` deletes it when the order is completed, failed or expired.
+  The buyer also gives 5 Roblox backup codes (`BACKUP_CODE_COUNT`, `components/checkout/backup-codes.tsx`), sealed
+  together with the password (`sealLoginDetails`). "Upload screenshot kode backup" reads the photo **in the browser**
+  (tesseract.js, never uploaded): `scripts/copy-ocr.mjs` copies the worker, LSTM cores and English data to
+  `public/ocr` (git-ignored) before `dev` / `build`; the CSP allows `'wasm-unsafe-eval'` for it.
 - **Shop products are edited in /admin/products** (owner; staff view). The whole list is one JSON
   value in `settings` (key `catalog.products`); nothing stored = the starter list in
   `src/data/products.ts`. Rules/validation `lib/shop-products.ts`, reads `server/catalog.ts`

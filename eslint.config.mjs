@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Worker bundle (npm run worker:build)
     "dist/**",
+    // Screenshot reader copied from node_modules (scripts/copy-ocr.mjs)
+    "public/ocr/**",
   ]),
 ]);
 

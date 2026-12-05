@@ -26,8 +26,8 @@ import { getCheckoutProduct } from "@/server/catalog";
 import type { Product } from "@/types";
 import { lookupRobloxUser } from "@/server/roblox/users";
 import { hasReview } from "@/server/reviews";
-import { isLoginPassword } from "@/lib/validation";
-import { loginVaultReady, sealLogin } from "@/server/orders/login-vault";
+import { isLoginPassword, parseBackupCodes } from "@/lib/validation";
+import { loginVaultReady, sealLoginDetails, type LoginDetails } from "@/server/orders/login-vault";
 
 /**
  * Server Actions the checkout and Check Order page call (through `orderService`).
@@ -43,7 +43,7 @@ async function create(
   settings: SiteSettings,
   acceptedPreorder: boolean,
   product?: Product,
-  password?: string,
+  login?: { password: unknown; backupCodes: unknown },
 ): Promise<CreateOrderResult> {
   // Closed by the owner: only as a pre-order the buyer agreed to (a page opened before shows the
   // disclaimer after this error). Open again meanwhile = a normal order, whatever the page showed.
@@ -90,7 +90,7 @@ async function create(
       {
         expiryMinutes: settings.orderExpiryMinutes,
         isPreorder,
-        ...(viaLogin && isLoginPassword(password) ? { loginSecret: sealLogin(password) } : {}),
+        ...(viaLogin ? { loginSecret: sealLoginDetails(loginDetails(login)) } : {}),
       },
     );
     // Optional ping for every new order (DISCORD_NOTIFY_NEW_ORDERS=1); after the response is sent.
@@ -100,6 +100,13 @@ async function create(
     console.error("[orders] create failed", error);
     return { ok: false, error: "unavailable" };
   }
+}
+
+/** The quote already checked both; this only narrows the types. */
+function loginDetails(login?: { password: unknown; backupCodes: unknown }): LoginDetails {
+  const backupCodes = parseBackupCodes(login?.backupCodes);
+  if (!login || !isLoginPassword(login.password) || !backupCodes) throw new Error("Via Login details missing");
+  return { password: login.password, backupCodes };
 }
 
 /** The payment method as it is now (a deleted or switched-off one → null → "pick a payment"). */
@@ -245,6 +252,7 @@ export async function createProductOrderAction(input: ProductOrderInput): Promis
         acceptedPreorder: raw.acceptedPreorder === true,
         // Kept exactly as typed (passwords can have spaces); only checked for "Via Login" products.
         password: typeof raw.password === "string" ? raw.password.slice(0, 200) : "",
+        backupCodes: Array.isArray(raw.backupCodes) ? raw.backupCodes.slice(0, 10).map((code) => str(code, 40)) : [],
       },
       payment,
       product,
@@ -252,7 +260,7 @@ export async function createProductOrderAction(input: ProductOrderInput): Promis
     settings,
     raw.acceptedPreorder === true,
     product,
-    typeof raw.password === "string" ? raw.password : undefined,
+    { password: raw.password, backupCodes: raw.backupCodes },
   );
 }
 

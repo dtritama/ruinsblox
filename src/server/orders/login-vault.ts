@@ -42,3 +42,28 @@ export function openLogin(secret: string): string | null {
     return null;
   }
 }
+
+/** What a "Via Login" order keeps: the password and the buyer's Roblox backup codes. */
+export interface LoginDetails {
+  password: string;
+  backupCodes: string[];
+}
+
+export const sealLoginDetails = (details: LoginDetails) =>
+  sealLogin(JSON.stringify({ p: details.password, c: details.backupCodes }));
+
+/** Older orders stored the bare password; null when it can't be opened. */
+export function openLoginDetails(secret: string): LoginDetails | null {
+  const plain = openLogin(secret);
+  if (plain === null) return null;
+  try {
+    const value = JSON.parse(plain) as { p?: unknown; c?: unknown };
+    if (typeof value?.p === "string") {
+      const codes = Array.isArray(value.c) ? value.c.filter((code): code is string => typeof code === "string") : [];
+      return { password: value.p, backupCodes: codes };
+    }
+  } catch {
+    // Not JSON: an order from before backup codes.
+  }
+  return { password: plain, backupCodes: [] };
+}

@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/copy-ocr.mjs && next dev",
+    "build": "node scripts/copy-ocr.mjs && next build",
     "start": "next start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -27,6 +27,7 @@
     "worker:build": "esbuild src/worker/index.mts --bundle --platform=node --format=esm --target=node22 --conditions=react-server --packages=external --alias:next/cache=next/cache.js --alias:next/server=next/server.js --alias:next/headers=next/headers.js --alias:next/navigation=next/navigation.js --outfile=dist/worker.mjs"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
     "clsx": "^2.1.1",
     "drizzle-orm": "0.45.4",
     "lucide-react": "^1.64.0",
@@ -38,7 +39,8 @@
     "react-dom": "19.3.0",
     "server-only": "0.0.1",
     "simple-icons": "^16.36.0",
-    "tailwind-merge": "^3.7.0"
+    "tailwind-merge": "^3.7.0",
+    "tesseract.js": "7.0.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
