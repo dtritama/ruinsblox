@@ -28,17 +28,17 @@ export function Step({
 }) {
   return (
     <section>
-      <div className="mb-3 flex items-center gap-3">
-        <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-brand-100 text-xs font-bold text-brand-800 dark:bg-brand-400 dark:text-coal">
-          {number}
-        </span>
+      {/* "01  Title ———— aside": number, title, then a hairline that fills the row. */}
+      <div className="mb-4 flex items-center gap-3">
+        <span className="text-xs font-semibold text-brand-500 tabular-nums">{String(number).padStart(2, "0")}</span>
         <h3 className="font-semibold text-ink-900">{title}</h3>
+        <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-brand-100" />
         {error ? (
-          <span role="alert" className="ml-auto text-right text-xs font-medium text-blush-700">
+          <span role="alert" className="text-right text-xs font-medium text-blush-700">
             {error}
           </span>
         ) : aside ? (
-          <span className="ml-auto text-right text-xs text-ink-500">{aside}</span>
+          <span className="text-right text-xs text-ink-500">{aside}</span>
         ) : null}
       </div>
       {children}

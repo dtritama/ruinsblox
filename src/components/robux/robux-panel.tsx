@@ -339,7 +339,7 @@ export function RobuxPanel({ className }: { className?: string }) {
                           <label
                             key={option.id}
                             className={cn(
-                              "relative flex gap-3 rounded-2xl border-2 p-4 transition-[border-color,background-color] duration-150 has-focus-visible:ring-2 has-focus-visible:ring-brand-400",
+                              "relative flex gap-3 rounded-2xl border-2 p-4 pr-12 transition-[border-color,background-color] duration-150 has-focus-visible:ring-2 has-focus-visible:ring-brand-400",
                               out
                                 ? "cursor-not-allowed border-dashed border-brand-100 bg-ink-300/10"
                                 : selected
@@ -356,16 +356,30 @@ export function RobuxPanel({ className }: { className?: string }) {
                               onChange={() => selectMethod(option.id)}
                               className="sr-only"
                             />
-                            <span
+                            <Icon
                               className={cn(
-                                "grid size-11 shrink-0 place-items-center rounded-xl transition-colors",
-                                selected ? "bg-brand-400 text-coal" : "bg-brand-100 text-brand-700",
+                                "mt-0.5 size-6 shrink-0 transition-colors",
+                                selected && !out ? "text-brand-500" : "text-ink-300",
+                              )}
+                              aria-hidden="true"
+                            />
+                            {/* Radio dot (the real radio is visually hidden above). */}
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                "absolute top-4 right-4 grid size-5 place-items-center rounded-full border-2 transition-colors",
+                                selected && !out ? "border-brand-500" : "border-brand-200",
                               )}
                             >
-                              <Icon className="size-5" aria-hidden="true" />
+                              <span
+                                className={cn(
+                                  "size-2.5 rounded-full bg-brand-500 transition-transform duration-200",
+                                  selected && !out ? "scale-100" : "scale-0",
+                                )}
+                              />
                             </span>
                             {featured ? (
-                              <span className="absolute -top-2.5 right-3 inline-flex items-center gap-1 rounded-full bg-blush-500 px-2 py-0.5 text-[11px] font-bold text-snow shadow-sm">
+                              <span className="absolute -top-2.5 right-12 inline-flex items-center gap-1 rounded-full bg-blush-500 px-2 py-0.5 text-[11px] font-bold text-snow shadow-sm">
                                 <Flame className="size-3" aria-hidden="true" />
                                 {t.methods.popular}
                               </span>
@@ -479,7 +493,7 @@ export function RobuxPanel({ className }: { className?: string }) {
                     error={overStock ? interpolate(t.overStock, { amount: n(robuxStock) }) : errorText(errors.amount)}
                     aside={robuxStock !== null ? interpolate(t.stock, { amount: n(robuxStock) }) : undefined}
                   >
-                    <div className="flex items-stretch gap-2">
+                    <div className="flex items-center gap-3">
                       <AmountButton
                         label={interpolate(t.decrease, { step: n(step) })}
                         disabled={amount !== null && amount <= minAmount}
@@ -489,7 +503,7 @@ export function RobuxPanel({ className }: { className?: string }) {
                       </AmountButton>
                       <div className="relative min-w-0 flex-1">
                         <RobuxIcon
-                          className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-brand-500 sm:left-4 sm:size-6"
+                          className="pointer-events-none absolute top-1/2 left-1 size-7 -translate-y-1/2 sm:size-8"
                           aria-hidden="true"
                         />
                         <input
@@ -504,11 +518,11 @@ export function RobuxPanel({ className }: { className?: string }) {
                           onFocus={(e) => e.target.select()}
                           placeholder={n(defaultAmount)}
                           className={cn(
-                            inputClass(overStock || Boolean(errors.amount)),
-                            "h-16 pr-14 pl-11 text-2xl font-extrabold tabular-nums sm:pr-20 sm:pl-13 sm:text-3xl",
+                            "h-16 w-full border-0 border-b-2 border-dashed bg-transparent pr-16 pl-11 text-3xl font-bold tracking-[-0.03em] text-ink-900 tabular-nums transition-colors outline-none placeholder:text-ink-300 focus:border-solid focus:border-brand-500 sm:pr-20 sm:pl-13 sm:text-4xl",
+                            overStock || errors.amount ? "border-blush-500" : "border-brand-200 hover:border-brand-400",
                           )}
                         />
-                        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs font-bold text-ink-300 sm:right-4 sm:text-sm">
+                        <span className="pointer-events-none absolute top-1/2 right-1 -translate-y-1/2 text-sm font-medium text-ink-500 sm:text-base">
                           Robux
                         </span>
                       </div>
@@ -542,17 +556,19 @@ export function RobuxPanel({ className }: { className?: string }) {
                               disabled={overLimit}
                               onClick={() => update("amount", preset)}
                               className={cn(
-                                "rounded-xl border-2 px-2 py-2 text-left transition-[border-color,background-color,transform,opacity] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100",
+                                "group/preset rounded-xl border px-3 py-2 text-left transition-[border-color,background-color,color,transform,opacity] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100",
                                 selected
-                                  ? "border-brand-500 bg-brand-50"
-                                  : "border-brand-100 enabled:hover:border-brand-300",
+                                  ? "border-coal bg-coal text-snow dark:border-brand-400 dark:bg-brand-400 dark:text-coal"
+                                  : "border-brand-100 text-ink-900 enabled:hover:border-brand-300 enabled:hover:bg-brand-50",
                               )}
                             >
-                              <span className="flex items-center gap-1 text-sm font-bold text-ink-900 tabular-nums">
-                                <RobuxIcon className="size-3.5 text-brand-500" aria-hidden="true" />
+                              <span className="flex items-center gap-1 text-sm font-bold tabular-nums">
+                                <RobuxIcon className="size-3.5" aria-hidden="true" />
                                 {n(preset)}
                               </span>
-                              <span className="block text-xs text-ink-500 tabular-nums">
+                              <span
+                                className={cn("block text-xs tabular-nums", selected ? "opacity-70" : "text-ink-500")}
+                              >
                                 {formatIDR(calculateRobuxPrice(draft.method, preset, rates))}
                               </span>
                             </button>
@@ -684,9 +700,10 @@ export function RobuxPanel({ className }: { className?: string }) {
                 </form>
 
                 {/* Summary — sticky sidebar on desktop */}
-                <aside className="hidden border-l border-brand-100 bg-linear-to-b from-brand-50/70 to-white p-6 lg:block">
+                <aside className="hidden border-l border-dashed border-brand-200 bg-white p-6 lg:block">
                   <div className="sticky top-24">
-                    <h3 className="text-sm font-semibold tracking-wider text-ink-500 uppercase dark:text-brand-600">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
+                      <RobuxIcon className="size-5" aria-hidden="true" />
                       {c.summary.title}
                     </h3>
                     <dl className="mt-4 grid gap-3 text-sm">
@@ -715,9 +732,9 @@ export function RobuxPanel({ className }: { className?: string }) {
                         value={payment ? (payment.fee ? formatIDR(payment.fee) : dict.common.free) : "—"}
                       />
                     </dl>
-                    <div className="mt-4 flex items-end justify-between border-t border-dashed border-brand-200 pt-4">
-                      <span className="text-sm font-medium text-ink-700">{c.summary.total}</span>
-                      <Total value={total} />
+                    <div className="mt-5 border-t border-dashed border-brand-200 pt-5">
+                      <span className="text-sm text-ink-500">{c.summary.total}</span>
+                      <Total value={total} large />
                     </div>
                     <SubmitError message={submitError ? c.submitErrors[submitError] : null} className="mt-4" />
                     <Button
@@ -783,16 +800,22 @@ function AmountButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid w-12 shrink-0 place-items-center rounded-xl border-2 border-brand-100 bg-white text-ink-900 transition-[border-color,background-color,transform] hover:border-brand-300 hover:bg-brand-50 active:scale-95 disabled:opacity-40 sm:w-14"
+      className="grid size-12 shrink-0 place-items-center rounded-full border border-brand-200 bg-white text-ink-900 transition-[border-color,background-color,transform] hover:border-brand-400 hover:bg-brand-50 active:scale-90 disabled:opacity-40 sm:size-14"
     >
       {children}
     </button>
   );
 }
 
-function Total({ value }: { value: number | null }) {
+function Total({ value, large = false }: { value: number | null; large?: boolean }) {
   return (
-    <span aria-live="polite" className="block text-2xl font-extrabold text-ink-900 tabular-nums">
+    <span
+      aria-live="polite"
+      className={cn(
+        "block font-bold tracking-[-0.03em] text-ink-900 tabular-nums",
+        large ? "mt-1 text-4xl" : "text-2xl",
+      )}
+    >
       <m.span key={value ?? "none"} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="block">
         {value !== null ? formatIDR(value) : "—"}
       </m.span>
