@@ -129,17 +129,15 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
 - **Reviews** (`sections/reviews-section.tsx`, `review-pages.tsx`, redesigned 2026-12-05, not like MOSHERBLOX): left = heading + big average score with pink stars (sticky on desktop); right = quotes without boxes on hairlines in two columns (no large featured quote — Devan); pager = "01 / 02" + progress line + round ← → buttons (paging/swipe/preload logic unchanged).
 - **Why us** (`sections/features.tsx`, redesigned 2026-12-05, not like MOSHERBLOX's bento): split heading (title left, line right); 4 reasons as open numbered columns split by hairlines (pink icon, no cards); one compact pink bar (pill on desktop) with the 3 safety checks as small pills + number of ways to pay — hidden for now (`siteConfig.ui.showWhyStrip = false`, Devan 2026-12-05).
 - **/robux panel** (restyled 2026-12-05, same layout, not MOSHERBLOX's look): `Step` headers = "01 Title ———" (shared with the product dialog); method cards with a radio dot + plain icon; amount = big number on a dashed line with round −/+; presets selected = solid coal (dark: pink); summary = white receipt with dashed divider and a big total. Page background: grid + two pink `CloudBank`s (`ui/cloud-bank.tsx`, shared with the hero, `tone="pink"`).
-- Layout: floating pill navbar, full-screen mobile menu with big links. **Hero** (Devan's reference,
-  2026-12-04, second version): pink sky fading to white with big white cloud banks (left / right + low ones; `CloudBank`),
-  two-line headline (`hero.lines.0`; `hero.lines.1` + pink `hero.highlight`), one line of text, small
-  floating Robux / Roblox tiles beside it (lg+). The status label and the hero buttons were removed by
-  request (2026-12-04; `hero.cta` / `statusOpen` / `statusClosed` stay in the dictionaries, unused). Below: a
-  **card wheel** — the last real completed orders (both methods; `SAMPLE_DELIVERIES` until there are
-  any) as white order cards (like MOSHERBLOX's: logo, "Pesanan" + date, "Berhasil", product + masked
-  name, "Kamu menerima" Robux box, the 3 steps; fixed colours, also in dark mode) on the rim of a big circle with a turning tick dial. It moves one card every
-  3.2 s (paused on hover, while dragging, off screen and under reduced motion) and can be dragged /
-  swiped left-right (vertical page scroll still works); size from the stage width (`wheelSize()`).
-  The tilt and carousel go against taste-skill rule 5 — Devan asked for them. Section headings = big heading, left-aligned; the small labels above them
+- Layout: floating pill navbar, full-screen mobile menu with big links. **Hero** (Devan's video reference,
+  2026-12-22, third version; `sections/hero.tsx` + `hero.css`): pink sky with white cloud banks (`CloudBank`). A stack of
+  **order-success cards** rises from the bottom and fans out into an arc (CSS keyframes, 2 s, once per visit,
+  still under reduced motion), while the headline (`hero.lines.0` thin, `hero.lines.1` + pink `hero.highlight` big
+  uppercase), two speech bubbles, `hero.description` and the "Beli Robux" button come in. Cards = the last 5 real completed
+  orders (3 on phones; `SAMPLE_DELIVERIES` until there are any) as white order cards (like MOSHERBLOX's: logo, "Pesanan" +
+  date, "Berhasil", product + masked name, "Kamu menerima" Robux box, the 3 steps; fixed colours, also in dark mode).
+  No products for sale in the fan and no card swap in the stack: the middle card is on top from the start (Devan). Two tiles (gold Robux left, Roblox right) float up and down beside the headline, beside the button below `lg`. Left bubble = real completed count, right = smallest order (`robuxConfig`).
+  The tilted cards go against taste-skill rule 5 — Devan asked for them. Section headings = big heading, left-aligned; the small labels above them
   ("TOP UP ROBUX", footer "( … )") are hidden with `siteConfig.ui.showEyebrows = false` (Devan, 2026-12-04). Footer (`layout/footer.tsx`): centred CTA ("( label )", headline,
   dark pill) on a pink sky with drifting blurred clouds, then a dark rounded `bg-coal` panel: order
   lookup row (plain GET form → /check-order), dashed rule, link columns (Produk / Bantuan / Kontak /
@@ -152,7 +150,7 @@ Dockerfile, deploy/  production: compose, Caddy (HTTPS), deploy + backup scripts
   soft unmultiplied edge; the source image is not in the repo. Browser tab icon `src/app/icon.png`
   (512, transparent) and `apple-icon.png` (180, light pink background) are made from the same logo.
   `LogoMark` (old pink tile) is only used for `markOnly`.
-- taste-skill rules followed (except the hero wheel, by request): hero enters once, hover/press on every control, reduced
+- taste-skill rules followed (except the hero's tilted cards, by request): hero enters once, hover/press on every control, reduced
   motion respected. Mobile first, test at 390px and 1440px, light and dark, no horizontal scroll.
 
 ## Business rules (from the client)

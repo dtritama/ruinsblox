@@ -1,103 +1,144 @@
 "use client";
 
-import {
-  animate,
-  m,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-  type MotionValue,
-  type PanInfo,
-} from "motion/react";
+import { animate, m, useMotionValue, useTransform } from "motion/react";
 import { BadgeCheck, CheckCircle2, UserRound } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import Link from "next/link";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
+import { useStoreSettings } from "@/components/providers/settings-provider";
+import { buttonVariants } from "@/components/ui/button";
 import { CloudBank } from "@/components/ui/cloud-bank";
 import { ProductArt } from "@/components/ui/product-art";
 import { RobuxIcon } from "@/components/ui/robux-icon";
-import { formatNumber } from "@/i18n/format";
+import { robuxConfig } from "@/data/robux";
+import { localeHref } from "@/i18n/config";
+import { formatNumber, interpolate } from "@/i18n/format";
 import { useI18n } from "@/i18n/i18n-provider";
 import { SAMPLE_DELIVERIES, type RecentDeliveries, type RecentDelivery } from "@/lib/recent-deliveries";
 import { cn } from "@/lib/utils";
 
 import logo from "@/components/ui/logo-assets/ruinsblox.png";
 
+import "./hero.css";
+
 const EASE = [0.22, 1, 0.36, 1] as const;
-const SPRING = { type: "spring", stiffness: 140, damping: 16 } as const;
 const ROBUX_ACCENT = ["#ffa3c1", "#cf2f69"] as const;
-/** Auto-advance: one card every this many ms (paused on hover, while dragging, off screen). */
-const AUTO_MS = 3200;
+/** Latest completed orders shown in the fan (phones show 3, see hero.css). */
+const FAN_CARDS = 5;
+/** How crooked each card lies in the stack before it fans out. */
+const MESSY = [-8, 6, -4, 9, -6];
 
 /**
- * Home hero: a pink sky with big white clouds, a bracketed status label, a
- * two-line headline, one line of text and two pill buttons. Below it, real "order completed"
- * cards stand on a big wheel with a tick-mark dial: the wheel turns one card at a time by itself
- * and can be dragged left / right. The wheel is decoration (hidden from screen readers).
+ * Home hero: a stack of "order completed" cards (the last real orders) rises
+ * from the bottom and fans out into an arc, while the two-line headline, two speech
+ * bubbles, one line of text and the buy button come in (hero.css). Plays once per visit. The cards
+ * are decoration (hidden from screen readers).
  */
 export function Hero({ deliveries }: { deliveries: RecentDeliveries }) {
-  const { dict } = useI18n();
+  const { locale, dict } = useI18n();
   const hero = dict.hero;
-  const reduce = useReducedMotion();
+  const completed = useStoreSettings().stats.sendUsernameCompleted;
+  // The page stays mounted (hidden) while browsing: without this the entrance would replay.
+  const [played, setPlayed] = useState(false);
+
   // Latest real completed orders (both methods), newest first; samples while there are none yet.
   const real = [...deliveries["send-username"], ...deliveries.gamepass].sort((a, b) =>
     (b.finishedAt ?? "").localeCompare(a.finishedAt ?? ""),
   );
-  const pool = real.length > 0 ? real : [...SAMPLE_DELIVERIES["send-username"], ...SAMPLE_DELIVERIES.gamepass];
-
-  const enter = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 24 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.8, delay, ease: EASE },
-        };
+  const orders = (
+    real.length > 0 ? real : [...SAMPLE_DELIVERIES["send-username"], ...SAMPLE_DELIVERIES.gamepass]
+  ).slice(0, FAN_CARDS);
 
   return (
     <section
       id="home"
       aria-labelledby="hero-title"
-      className="relative isolate flex min-h-svh flex-col overflow-hidden pt-32 sm:pt-40"
+      className={cn(
+        "relative isolate flex min-h-svh flex-col justify-center overflow-hidden pt-28 pb-12 sm:pt-32",
+        !played && "hero-playing",
+      )}
     >
       <Sky />
 
-      <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-4 text-center sm:px-6 lg:px-8">
-        {/* Small floating Robux / Roblox tiles beside the headline (wide screens only). */}
-        <span aria-hidden="true" className="absolute top-[42%] left-0 hidden text-[4.5rem] lg:block xl:-left-10">
-          <Float delay={0.6} reduce={reduce} from={{ x: -40, rotate: -40 }} rotate={-12}>
-            <Tile className="bg-linear-to-br from-[#3a2b32] to-coal ring-white/10">
-              <RobuxIcon className="size-[0.55em]" />
-            </Tile>
-          </Float>
-        </span>
-        <span aria-hidden="true" className="absolute top-[18%] right-0 hidden text-[4rem] lg:block xl:-right-8">
-          <Float delay={0.75} reduce={reduce} from={{ x: 40, rotate: 40 }} rotate={12} duration={5.6}>
-            <Tile className="bg-linear-to-br from-brand-300 to-brand-500 ring-white/70 dark:ring-white/20">
-              <RobloxMark className="size-[0.52em] rotate-[14deg] text-snow" />
-            </Tile>
-          </Float>
-        </span>
+      <div className="relative mx-auto w-full max-w-6xl">
+        <FloatingTiles className="hidden lg:block" left="top-[12%] left-[6%]" right="top-[12%] right-[6%]" />
 
-        <h1
-          id="hero-title"
-          className="text-[2.4rem] leading-[1.02] font-medium! tracking-[-0.045em]! text-balance text-ink-900 sm:text-6xl lg:text-[4.25rem]"
-        >
-          <Line delay={0.1} reduce={reduce}>
+        <h1 id="hero-title" className="px-4 text-center text-ink-900">
+          <Line
+            delay={1.05}
+            className="text-[1.6rem] leading-tight font-normal tracking-[-0.03em] sm:text-4xl lg:text-5xl"
+          >
             {hero.lines[0]}
           </Line>{" "}
-          <Line delay={0.2} reduce={reduce}>
-            {hero.lines[1]} <span className="text-brand-500">{hero.highlight}</span>
+          <Line
+            delay={1.17}
+            className="text-[2.4rem] leading-[1.05] font-bold tracking-[-0.04em] text-balance uppercase sm:text-6xl lg:text-[5.25rem]"
+          >
+            {hero.lines[1]} <span className="text-brand-500 dark:text-brand-400">{hero.highlight}</span>
           </Line>
         </h1>
-
-        <m.p {...enter(0.45)} className="mt-5 max-w-xl text-base text-pretty text-ink-500 sm:text-lg">
-          {hero.description}
-        </m.p>
       </div>
 
-      <CardWheel pool={pool} reduce={reduce} />
+      <div className="relative mx-auto mt-5 w-full max-w-[76rem] sm:mt-6">
+        <div className="flex items-end justify-between gap-3 px-4 pb-4 sm:px-10 lg:absolute lg:inset-x-0 lg:bottom-full lg:-mb-8 lg:pb-0">
+          <Bubble delay={1.35} rotate={-7} className="bg-brand-600 text-snow dark:bg-brand-400 dark:text-coal">
+            {completed
+              ? interpolate(hero.bubbles.completed, { count: formatNumber(completed, locale) })
+              : hero.bubbles.username}
+          </Bubble>
+          <Bubble delay={1.45} rotate={7} className="bg-[#fbc196] text-coal">
+            {interpolate(hero.bubbles.minimum, { amount: formatNumber(robuxConfig.minAmount, locale) })}
+          </Bubble>
+        </div>
+
+        <ul
+          aria-hidden="true"
+          className="hero-fan"
+          style={{ "--count": orders.length } as CSSProperties}
+          // The cards finish last: from here on nothing replays.
+          onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget.firstElementChild) setPlayed(true);
+          }}
+        >
+          {orders.map((order, index) => (
+            <li
+              key={index}
+              className="hero-card"
+              style={{ "--i": index, "--m": `${MESSY[index % MESSY.length]}deg` } as CSSProperties}
+            >
+              <FanOrderCard card={order} />
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="relative mt-6 flex flex-col items-center gap-5 px-4 text-center sm:mt-8">
+        {/* Small screens have no room beside the headline: the tiles float beside the button. */}
+        <FloatingTiles
+          className="lg:hidden"
+          left="bottom-1 left-[9%] sm:left-[20%]"
+          right="right-[9%] bottom-1 sm:right-[20%]"
+        />
+        <p
+          className={cn("hero-rise", "max-w-md text-base text-pretty text-ink-700 sm:text-lg")}
+          style={{ animationDelay: "1.2s" }}
+        >
+          {hero.description}
+        </p>
+        <div className="hero-rise" style={{ animationDelay: "1.3s" }}>
+          <Link
+            href={localeHref(locale, "/robux")}
+            className={buttonVariants({
+              size: "lg",
+              className:
+                "bg-coal text-snow shadow-none hover:bg-coal/85 dark:bg-brand-400 dark:text-coal dark:hover:bg-brand-300",
+            })}
+          >
+            {hero.buyRobux}
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }
@@ -112,60 +153,72 @@ function Sky() {
         flip
         className="top-[12%] -right-[11rem] w-[22rem] [animation-delay:-9s] sm:-right-[9rem] sm:w-[28rem] lg:-right-[5rem] lg:w-[30rem]"
       />
-      {/* Low clouds rising behind the card wheel. */}
+      {/* Low clouds rising behind the cards. */}
       <CloudBank low className="bottom-[2%] -left-[10rem] w-[38rem] [animation-delay:-4s] lg:w-[52rem]" />
       <CloudBank low flip className="-right-[10rem] bottom-[6%] w-[38rem] [animation-delay:-13s] lg:w-[52rem]" />
     </div>
   );
 }
 
-/** One headline line: rises out of a mask on load. */
-function Line({ children, delay, reduce }: { children: ReactNode; delay: number; reduce: boolean | null }) {
+/** One headline line: rises out of a mask. */
+function Line({ children, delay, className }: { children: ReactNode; delay: number; className: string }) {
   return (
-    <span className="block overflow-hidden pt-[0.04em] pb-[0.1em]">
-      <m.span
-        initial={reduce ? false : { y: "110%" }}
-        animate={{ y: 0 }}
-        transition={{ duration: 0.95, delay, ease: EASE }}
-        className="inline-block"
-      >
+    <span className={cn("block overflow-hidden pb-[0.08em]", className)}>
+      <span className={cn("hero-line", "inline-block")} style={{ animationDelay: `${delay}s` }}>
         {children}
-      </m.span>
+      </span>
     </span>
   );
 }
 
-/** Flies in from `from`, settles at `rotate`, then bobs gently. */
-function Float({
+/** The gold Robux tile on the left and the pink Roblox tile on the right. */
+function FloatingTiles({ className, left, right }: { className: string; left: string; right: string }) {
+  const size = "text-[2.75rem] sm:text-[3.75rem] lg:text-[4.75rem]";
+  return (
+    <div aria-hidden="true" className={className}>
+      <FloatingTile
+        delay={1.5}
+        rotate={-12}
+        className={cn(size, left)}
+        tileClassName="bg-linear-to-br from-[#3a2b32] to-coal ring-white/10 dark:from-[#7d5566] dark:to-[#46303a] dark:ring-white/25"
+      >
+        <RobuxIcon className="size-[0.55em]" />
+      </FloatingTile>
+      <FloatingTile
+        delay={1.6}
+        rotate={12}
+        className={cn(size, right)}
+        tileClassName="bg-linear-to-br from-brand-300 to-brand-500 ring-white/70 dark:ring-white/20"
+      >
+        <RobloxMark className="size-[0.52em] rotate-[14deg] text-snow" />
+      </FloatingTile>
+    </div>
+  );
+}
+
+/** Glossy tile that pops in, then floats up and down (hero.css). */
+function FloatingTile({
   children,
   delay,
-  reduce,
-  from,
   rotate,
-  duration = 5,
+  className,
+  tileClassName,
 }: {
   children: ReactNode;
   delay: number;
-  reduce: boolean | null;
-  from: { x?: number; y?: number; rotate?: number };
   rotate: number;
-  duration?: number;
+  className: string;
+  tileClassName: string;
 }) {
   return (
-    <m.span
-      className="inline-flex"
-      initial={reduce ? false : { opacity: 0, scale: 0.6, ...from }}
-      animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate }}
-      transition={{ ...SPRING, delay }}
+    <span
+      className={cn("hero-bubble", "pointer-events-none absolute", className)}
+      style={{ transform: `rotate(${rotate}deg)`, animationDelay: `${delay}s` }}
     >
-      <m.span
-        className="inline-flex"
-        animate={reduce ? undefined : { y: ["0em", "-0.08em", "0em"] }}
-        transition={{ duration, repeat: Infinity, ease: "easeInOut", delay: delay + 1 }}
-      >
-        {children}
-      </m.span>
-    </m.span>
+      <span className="hero-float block">
+        <Tile className={tileClassName}>{children}</Tile>
+      </span>
+    </span>
   );
 }
 
@@ -198,199 +251,54 @@ function RobloxMark({ className }: { className?: string }) {
   );
 }
 
-/* ------------------------------------------------------------------------------------------------
- * The card wheel
- * ---------------------------------------------------------------------------------------------- */
-
-/** Wheel size for a stage width: radius, card width and how many cards fill the full circle. */
-function wheelSize(width: number) {
-  const cardW = width < 640 ? 184 : width < 1024 ? 210 : 236;
-  const radius = Math.round(Math.min(Math.max(width * 0.52, 360), 760));
-  // Cards sit about 1.35 card widths apart along the rim; the count must close the circle.
-  const count = Math.max(8, Math.round((2 * Math.PI * radius) / (cardW * 1.35)));
-  return { cardW, cardH: Math.round(cardW * 1.3), radius, count, step: 360 / count };
-}
-
-/** Angle wrapped into -180…180. */
-const wrap = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
-
-function CardWheel({ pool, reduce }: { pool: RecentDelivery[]; reduce: boolean | null }) {
-  const stageRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(1280);
-  const { cardW, cardH, radius, count, step } = wheelSize(width);
-  const angle = useMotionValue(0);
-  const inView = useInView(stageRef, { margin: "-10% 0px" });
-  const [hovered, setHovered] = useState(false);
-  const [dragging, setDragging] = useState(false);
-
-  // Measure the stage so the wheel fits phones and wide screens.
-  useEffect(() => {
-    const node = stageRef.current;
-    if (!node) return;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.round(entry!.contentRect.width)));
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  const snapTo = (target: number, velocity = 0) => {
-    const snapped = Math.round(target / step) * step;
-    animate(angle, snapped, reduce ? { duration: 0 } : { type: "spring", stiffness: 120, damping: 20, velocity });
-  };
-
-  // Auto-advance: the next card on the right moves to the centre.
-  useEffect(() => {
-    if (reduce || !inView || hovered || dragging) return;
-    const timer = window.setInterval(() => snapTo(angle.get() - step), AUTO_MS);
-    return () => window.clearInterval(timer);
-    // snapTo only reads refs / current values.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduce, inView, hovered, dragging, step]);
-
-  // Dragging moves the rim with the pointer (px → degrees along the rim).
-  const degPerPx = 180 / (Math.PI * radius);
-  const onPan = (_: PointerEvent, info: PanInfo) => angle.set(angle.get() + info.delta.x * degPerPx);
-  const onPanEnd = (_: PointerEvent, info: PanInfo) => {
-    setDragging(false);
-    const fling = info.velocity.x * degPerPx;
-    snapTo(angle.get() + fling * 0.25, fling);
-  };
-
-  const cards = Array.from({ length: count }, (_, index) => pool[index % pool.length]!);
-  const dialRadius = Math.max(radius - cardH - 28, Math.round(radius * 0.45));
-  const stageH = cardH + Math.round(radius * 0.22);
-
-  return (
-    <m.div
-      ref={stageRef}
-      aria-hidden="true"
-      initial={reduce ? false : { opacity: 0, y: 60 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, delay: 0.5, ease: EASE }}
-      onPanStart={() => setDragging(true)}
-      onPan={onPan}
-      onPanEnd={onPanEnd}
-      onPointerEnter={(event) => event.pointerType === "mouse" && setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      className="relative mt-10 w-full cursor-grab touch-pan-y select-none active:cursor-grabbing sm:mt-12"
-      style={{ height: stageH }}
-    >
-      {/* Dial: a soft white disc with tick marks that turns with the cards. */}
-      <div
-        className="absolute left-1/2 -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(255_255_255/0.95)_80%,rgb(255_255_255/0.6)_96%,transparent)] dark:bg-[radial-gradient(closest-side,rgb(255_255_255/0.05)_80%,transparent)]"
-        style={{ top: radius - dialRadius, width: dialRadius * 2, height: dialRadius * 2 }}
-      >
-        <Ticks angle={angle} radius={dialRadius} />
-      </div>
-
-      {cards.map((card, index) => (
-        <WheelCard
-          key={index}
-          card={card}
-          base={index * step}
-          angle={angle}
-          radius={radius}
-          cardW={cardW}
-          cardH={cardH}
-          step={step}
-        />
-      ))}
-
-      {/* Fade the lower rim into the page. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-white via-white/80 to-transparent dark:from-(--page-bg) dark:via-(--page-bg)/80" />
-    </m.div>
-  );
-}
-
-/** Tick marks around the dial's rim (every 3°, a longer one every 15°). */
-function Ticks({ angle, radius }: { angle: MotionValue<number>; radius: number }) {
-  const size = radius * 2;
-  const ticks = Array.from({ length: 120 }, (_, index) => index * 3);
-  return (
-    <m.svg
-      viewBox={`0 0 ${size} ${size}`}
-      className="absolute inset-0 size-full text-ink-900/35 dark:text-white/25"
-      style={{ rotate: angle }}
-    >
-      {ticks.map((deg) => {
-        const long = deg % 15 === 0;
-        return (
-          <line
-            key={deg}
-            x1={radius}
-            y1={6}
-            x2={radius}
-            y2={long ? 22 : 15}
-            stroke="currentColor"
-            strokeWidth={long ? 1.6 : 1.1}
-            strokeLinecap="round"
-            transform={`rotate(${deg} ${radius} ${radius})`}
-          />
-        );
-      })}
-    </m.svg>
-  );
-}
-
-/** One card on the rim: rotated around the wheel's centre, fading out towards the sides. */
-function WheelCard({
-  card,
-  base,
-  angle,
-  radius,
-  cardW,
-  cardH,
-  step,
+/** Tilted speech bubble above the cards, its tail pointing down at them. */
+function Bubble({
+  children,
+  delay,
+  rotate,
+  className,
 }: {
-  card: RecentDelivery;
-  base: number;
-  angle: MotionValue<number>;
-  radius: number;
-  cardW: number;
-  cardH: number;
-  step: number;
+  children: ReactNode;
+  delay: number;
+  rotate: number;
+  className: string;
 }) {
-  const rotate = useTransform(angle, (value) => wrap(base + value));
-  const opacity = useTransform(rotate, (deg) => Math.max(0, Math.min(1, (step * 2.6 - Math.abs(deg)) / step)));
-  const zIndex = useTransform(rotate, (deg) => 100 - Math.round(Math.abs(deg)));
   return (
-    <m.div
-      className="absolute top-0 left-1/2"
-      style={{
-        width: cardW,
-        height: cardH,
-        marginLeft: -cardW / 2,
-        rotate,
-        opacity,
-        zIndex,
-        transformOrigin: `50% ${radius}px`,
-        fontSize: cardW / 16,
-      }}
+    <p
+      className={cn(
+        "hero-bubble",
+        "relative min-w-0 rounded-full px-3 py-1.5 text-[11px] font-semibold sm:px-4 sm:py-2 sm:text-sm",
+        className,
+      )}
+      style={{ transform: `rotate(${rotate}deg)`, animationDelay: `${delay}s` }}
     >
-      <WheelOrderCard card={card} />
-    </m.div>
+      <span
+        aria-hidden="true"
+        className="absolute -bottom-1 left-1/2 size-3 -translate-x-1/2 rotate-45 rounded-[2px] bg-inherit"
+      />
+      <span className="relative block truncate">{children}</span>
+    </p>
   );
 }
 
 /**
- * "Order completed" card on the wheel (same layout as the MOSHERBLOX order card, in pink): logo,
+ * "Order completed" card in the fan (same layout as the MOSHERBLOX order card, in pink): logo,
  * order date and "Berhasil" badge; product + masked buyer; the Robux received; the three steps.
  * Always a white card with fixed colours (also in dark mode). Sizes in em → scales with the card.
  */
-function WheelOrderCard({ card }: { card: RecentDelivery }) {
+function FanOrderCard({ card }: { card: RecentDelivery }) {
   const { locale, dict } = useI18n();
   const copy = dict.hero.card;
   const { product, progress } = dict.hero.cards[card.method];
   return (
-    <div className="relative size-full">
-      {/* A second card peeking out behind, like a small stack. */}
-      <span className="absolute inset-0 translate-x-[0.5em] translate-y-[0.6em] rotate-[3deg] rounded-[1.7em] bg-[#fff3f7] shadow-[0_1em_2em_-1.2em_rgb(118_29_63/0.4)] ring-1 ring-[#ffd6e4]" />
+    <div className="size-full text-[length:calc(var(--card-w)/16)]">
       <div className="relative flex size-full flex-col rounded-[1.7em] bg-snow p-[1.15em] text-coal shadow-[0_1.8em_3.2em_-1.4em_rgb(118_29_63/0.5)] ring-1 ring-[#ffe1eb] transition-transform duration-300 hover:-translate-y-0.5">
         <div className="flex items-center gap-[0.6em]">
           <Image src={logo} alt="" draggable={false} className="h-[2.3em] w-auto shrink-0" sizes="80px" />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="text-[0.72em] text-[#8a6b78]">{copy.order}</p>
             <p className="truncate text-[0.9em] font-bold">
-              {card.finishedAt ? formatFinished(card.finishedAt, locale) : copy.sample}
+              {card.finishedAt ? formatFinished(card.finishedAt, locale, false) : copy.sample}
             </p>
           </div>
           <span className="inline-flex shrink-0 items-center gap-[0.3em] rounded-full bg-[#ffe3ec] px-[0.6em] py-[0.3em] text-[0.7em] font-semibold text-[#b3245a]">
@@ -448,12 +356,12 @@ function WheelOrderCard({ card }: { card: RecentDelivery }) {
   );
 }
 
-/** "26 Nov 2026", in Jakarta time (same on server and browser). */
-function formatFinished(iso: string, locale: string) {
+/** "26 Nov 2026" (or "26 Nov"), in Jakarta time (same on server and browser). */
+function formatFinished(iso: string, locale: string, withYear = true) {
   return new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-GB", {
     day: "numeric",
     month: "short",
-    year: "numeric",
+    ...(withYear ? { year: "numeric" as const } : {}),
     timeZone: "Asia/Jakarta",
   }).format(new Date(iso));
 }

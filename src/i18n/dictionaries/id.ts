@@ -79,6 +79,12 @@ export const id = {
     statusClosed: "Toko lagi tutup, kamu tetap bisa pre-order",
     buyRobux: "Beli Robux",
     browseItems: "Lihat item",
+    /** Speech bubbles above the cards: real completed orders (or `username` while there is none). */
+    bubbles: {
+      completed: "{count} pesanan berhasil",
+      username: "Cukup pakai username",
+      minimum: "Mulai dari {amount} Robux",
+    },
     card: {
       order: "Pesanan",
       success: "Berhasil",

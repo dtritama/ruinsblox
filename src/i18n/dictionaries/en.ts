@@ -76,6 +76,12 @@ export const en: Dictionary = {
     statusClosed: "Store closed for now, pre-orders still open",
     buyRobux: "Buy Robux",
     browseItems: "Browse items",
+    /** Speech bubbles above the cards: real completed orders (or `username` while there is none). */
+    bubbles: {
+      completed: "{count} orders completed",
+      username: "Just your username",
+      minimum: "From {amount} Robux",
+    },
     card: {
       order: "Order",
       success: "Success",
