@@ -35,6 +35,8 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const { meta } = getDictionaryFor(lang);
+  // Link preview picture (X, WhatsApp, Discord…): the logo on the pink sky, public/og-image.jpg (keep it under ~300 KB for WhatsApp).
+  const shareImage = { url: "/og-image.jpg", width: 1200, height: 630, alt: siteConfig.name, type: "image/jpeg" };
 
   return {
     metadataBase: new URL(siteConfig.url),
@@ -51,8 +53,14 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       locale: ogLocales[lang],
       alternateLocale: locales.filter((locale) => locale !== lang).map((locale) => ogLocales[locale]),
       url: `/${lang}`,
+      images: [shareImage],
     },
-    twitter: { card: "summary_large_image", title: meta.ogTitle, description: meta.description },
+    twitter: {
+      card: "summary_large_image",
+      title: meta.ogTitle,
+      description: meta.description,
+      images: [shareImage],
+    },
     robots: { index: true, follow: true },
   };
 }
